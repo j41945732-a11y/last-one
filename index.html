@@ -201,6 +201,11 @@
   }
   .toast.show{opacity:1; transform:translate(-50%,0)}
   .pill.run{color:#ffb3ba; border-color:rgba(255,45,63,.4); background:rgba(255,45,63,.08)}
+  /* ---- 탈락 · 부활 기록: 부활 줄은 눈에 띄게 ---- */
+  .list li.revived{background:rgba(47,191,113,.08); border:1px solid rgba(47,191,113,.35); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.revived + li{border-top:0}
+  .ev .rev{color:#7ee2a6; font-weight:800}
+  .ev .revtag{display:inline-block; margin-right:5px; padding:1px 7px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; color:#7ee2a6; background:rgba(47,191,113,.12); border:1px solid rgba(47,191,113,.38); vertical-align:1px}
   /* ---- 진행 중: 실시간 생존 확률 ---- */
   .odds{position:relative; overflow:hidden; border-color:rgba(255,45,63,.44);
     background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.18), rgba(255,45,63,0) 68%), linear-gradient(180deg,#191014,#111114)}
@@ -255,7 +260,7 @@
   <footer>
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
-    상금 5,000원은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
+    상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -391,6 +396,7 @@
         }
         S.state = j;
         applyNotice(j);
+        applyPrize(j);
         return j;
       });
   }
@@ -405,6 +411,19 @@
     v = v.replace(/\s+/g, " ").trim();
     if (text.textContent !== v) text.textContent = v;
     box.hidden = !v;
+  }
+
+  // 이번 판 상금 문구(관리자가 바꾼 값, 기본 '5,000원'). 화면 곳곳과 푸터가 같은 값을 쓴다.
+  function prizeTextOf(st) {
+    var v = st && st.game ? st.game.prize_text : "";
+    return v ? String(v) : "5,000원";
+  }
+
+  function applyPrize(st) {
+    var el = document.getElementById("footPrize");
+    if (!el) return;
+    var v = prizeTextOf(st).replace(/\s+/g, " ").trim();
+    if (el.textContent !== v) el.textContent = v;
   }
 
   /* ---------- rendering ---------- */
@@ -469,14 +488,15 @@
   }
 
   // 게임 진행 방식 — 처음 보는 친구도 5초에 이해하는 4줄 요약
-  function rulesBlock() {
+  function rulesBlock(prize) {
+    var p = prize ? String(prize) : "5,000원";
     return '<div class="rules" role="region" aria-label="게임 진행 방식">' +
       '<div class="rt">게임 진행 방식</div>' +
       '<ol>' +
       '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
       '<li><b>자동 탈락</b> 시작 후 <b>정해진 간격</b>마다 무작위로 자동 탈락 · 창을 닫아도 진행</li>' +
       '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
-      '<li><b>최종 우승</b> 마지막까지 살아남은 <b>최후의 1명</b>에게 상금 5,000원 · 계좌 입력은 우승자만</li>' +
+      '<li><b>최종 우승</b> 마지막까지 살아남은 <b>최후의 1명</b>에게 상금 <b class="prize">' + esc(p) + '</b> · 계좌 입력은 우승자만</li>' +
       '</ol></div>';
   }
 
@@ -493,7 +513,7 @@
       '<div class="kicker">참가자 모집 중</div>' +
       '<div class="h">LAST ONE에 참가하기</div>' +
       '<p class="sub">인스타그램 아이디와 전화번호(중복 참가 방지용, 비공개)로 1인 1회 참가합니다.</p>' +
-      rulesBlock() +
+      rulesBlock(prizeTextOf(st)) +
       '<form id="joinForm" style="margin-top:2px">' +
       '<label class="agree' + (S.agree ? ' on' : '') + '" id="agreeLabel">' +
       '<input type="checkbox" id="agreeCheck"' + (S.agree ? ' checked' : '') + ' aria-label="위 게임 진행 방식을 확인했습니다">' +
@@ -612,15 +632,21 @@
   }
 
   function eventsCard(st) {
-    if (!st.events.length) return '<section class="card"><div class="h">탈락 기록</div><p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
+    var title = '<div class="h">탈락 · 부활 기록</div>';
+    if (!st.events.length) return '<section class="card">' + title + '<p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
     var items = st.events.map(function (e) {
+      if (e.type === "revived") {
+        return '<li class="revived"><span class="ev"><span class="revtag">🔄 부활</span>' +
+          '<span class="name rev">@' + esc(e.username) + '</span> <span class="rev">패자부활전으로 부활했습니다!</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
       var label = e.type === "winner" ? "🏆" : "☠️";
       var text = e.type === "winner"
         ? '<span class="name">@' + esc(e.username) + '</span> 최종 우승했습니다.'
         : '<span class="name">@' + esc(e.username) + '</span> 탈락했습니다.';
       return '<li><span class="ev">' + label + ' ' + text + '</span><span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
     }).join("");
-    return '<section class="card"><div class="h">탈락 기록</div><ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
+    return '<section class="card">' + title + '<ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
   }
 
   function viewRunning(st) {
@@ -646,7 +672,7 @@
       return '<section class="card" style="border-color:rgba(47,191,113,.35)">' +
         '<div class="kicker" style="color:#7ee2a6">계좌 정보 제출 완료</div>' +
         '<div class="h">상금 수령 정보가 접수되었습니다</div>' +
-        '<p class="note" style="margin:6px 0 0">관리자가 확인한 뒤 5,000원을 보내 드립니다. ' +
+        '<p class="note" style="margin:6px 0 0">관리자가 확인한 뒤 ' + esc(prizeTextOf(st)) + '을(를) 보내 드립니다. ' +
         (st.game.prize_paid ? '<strong style="color:#7ee2a6">지급 완료</strong>로 표시되어 있습니다.' : '지급이 끝나면 이 화면에 표시됩니다.') +
         '</p></section>';
     }
@@ -654,7 +680,7 @@
     return '<section class="card" style="border-color:rgba(224,165,38,.4)">' +
       '<div class="kicker" style="color:#ffd479">상금 수령 정보</div>' +
       '<div class="h">상금 받을 계좌를 입력해 주세요</div>' +
-      '<p class="sub">' + esc('상금 5,000원을 지급하기 위해 계좌 정보를 입력해 주세요.') + '</p>' +
+      '<p class="sub">' + esc('상금 ' + prizeTextOf(st) + ' 지급을 위해 계좌 정보를 입력해 주세요.') + '</p>' +
       '<form id="claimForm" style="margin-top:12px">' +
       '<label class="f" for="rname">실명</label><input id="rname" value="' + esc(S.claimDraft.real_name) + '" autocomplete="name" placeholder="예: 홍길동" maxlength="30">' +
       '<label class="f" for="bank">은행명</label><input id="bank" value="' + esc(S.claimDraft.bank_name) + '" list="bankList" placeholder="예: 국민은행" maxlength="20" autocomplete="off">' +
@@ -692,7 +718,7 @@
       '<div class="flag">🏆 내 결과</div>' +
       '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
       '<div class="state">최종 우승</div>' +
-      '<p class="msg">축하합니다! 끝까지 살아남아 마지막 한 명이 되었습니다.<br>상금 5,000원의 주인공입니다.</p>' +
+      '<p class="msg">축하합니다! 끝까지 살아남아 마지막 한 명이 되었습니다.<br>상금 ' + esc(prizeTextOf(st)) + '의 주인공입니다.</p>' +
       '<div style="margin-top:12px">' + prizePill(st.game, "상금 ") + '</div>' +
       '</section>';
   }
@@ -705,7 +731,7 @@
       '<div class="k">최종 우승자</div>' +
       '<div class="n"><span class="at">@</span>' + esc(g.winner_username || "-") + '</div>' +
       '</div>' +
-      '<div class="r"><div class="pr">상금 5,000원</div><div class="st">' + prizePill(g) + '</div></div>' +
+      '<div class="r"><div class="pr">상금 ' + esc(g.prize_text || "5,000원") + '</div><div class="st">' + prizePill(g) + '</div></div>' +
       '</section>';
   }
 
