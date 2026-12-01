@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAST ONE</title>
+<meta name="description" content="친구들끼리 하는 자동 생존 탈락 게임 LAST ONE">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LAST ONE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0e11'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='%23ff2d3f' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#08080a; --panel:#111114; --panel2:#16161a; --line:#26262c; --line2:#33333b;
+    --fg:#f4f4f6; --muted:#9a9aa4; --muted2:#6f6f79;
+    --red:#ff2d3f; --red-dark:#c9101f; --green:#2fbf71; --amber:#e0a526;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  a{color:inherit}
+  .wrap{max-width:520px; margin:0 auto; padding:18px 16px 40px}
+  header.site{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 2px 4px}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.14em; font-size:19px}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 4px rgba(255,45,63,.14)}
+  .brand .thin{color:var(--muted); font-weight:700}
+  .tag{font-size:11px; color:var(--muted2); letter-spacing:.06em}
+  .tagline{font-size:11px; color:var(--muted2); letter-spacing:.06em; margin:0 2px 16px}
+  .madeby{
+    display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+    padding:5px 11px 5px 9px; border-radius:999px;
+    background:linear-gradient(135deg,rgba(255,45,63,.18),rgba(255,45,63,.06) 55%,rgba(255,255,255,.03));
+    border:1px solid rgba(255,45,63,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 14px rgba(255,45,63,.10);
+  }
+  .madeby .mdot{width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--red);
+    box-shadow:0 0 0 3px rgba(255,45,63,.12), 0 0 8px rgba(255,45,63,.8)}
+  .madeby .t{font-size:9.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#ff8b96}
+  .madeby b{font-size:12.5px; font-weight:800; letter-spacing:-.01em; color:#fff}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
+  .card + .card{margin-top:12px}
+  .card.flat{background:transparent}
+  .h{font-size:15px; font-weight:700; margin:0 0 4px; letter-spacing:-.01em}
+  .sub{font-size:12.5px; color:var(--muted); margin:0}
+  .kicker{font-size:11px; letter-spacing:.16em; color:var(--muted2); font-weight:700; margin-bottom:8px}
+  .row{display:flex; align-items:center; gap:10px}
+  .between{justify-content:space-between}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:52px; padding:0 18px; border-radius:13px;
+    border:1px solid transparent; font-size:15.5px; font-weight:800; letter-spacing:-.01em;
+    background:var(--red); color:#fff; cursor:pointer; font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent; color:var(--fg); border-color:var(--line2); font-weight:700}
+  .btn.mini{min-height:38px; width:auto; padding:0 13px; font-size:12.5px; border-radius:10px}
+  .btn[disabled]{opacity:.5; cursor:default}
+  .btn.danger-ghost{background:transparent; border-color:rgba(255,45,63,.45); color:#ff8190}
+  input{
+    width:100%; min-height:52px; padding:0 15px; border-radius:13px;
+    background:#0c0c0f; border:1px solid var(--line2); color:var(--fg);
+    font-size:16px; font-family:inherit; outline:none;
+  }
+  input::placeholder{color:#5d5d67}
+  input:focus{border-color:var(--red)}
+  label.f{display:block; font-size:12px; color:var(--muted); margin:12px 0 6px; font-weight:600}
+  .err{font-size:12.5px; color:#ff7b88; margin-top:10px; min-height:0}
+  .ok{font-size:12.5px; color:#6ede9f; margin-top:10px}
+  .list{list-style:none; margin:0; padding:0}
+  .list li{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid var(--line)}
+  .list li:first-child{border-top:0}
+  .who{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .who .at{color:var(--muted2); font-weight:500}
+  .when{font-size:11.5px; color:var(--muted2); white-space:nowrap}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:99px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
+  .pill.alive{color:#7ee2a6; border-color:rgba(47,191,113,.35); background:rgba(47,191,113,.07)}
+  .pill.out{color:#ff8b96; border-color:rgba(255,45,63,.35); background:rgba(255,45,63,.07)}
+  .pill.win{color:#ffd479; border-color:rgba(224,165,38,.4); background:rgba(224,165,38,.08)}
+  .pill.wait{color:#c9c9d2; border-color:var(--line2)}
+  .count{
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+    font-size:clamp(34px,11vw,46px); font-weight:800; letter-spacing:.01em; line-height:1.05;
+  }
+  .count .u{font-size:.42em; font-weight:700; color:var(--muted); margin:0 1px 0 3px; letter-spacing:0}
+  .count.red{color:#fff}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 14px}
+  .stat .k{font-size:11.5px; color:var(--muted2); font-weight:600}
+  .stat .v{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; letter-spacing:-.01em}
+  .stat .v small{font-size:12px; font-weight:700; color:var(--muted); margin-left:2px}
+  .me{display:flex; align-items:center; gap:12px; justify-content:space-between}
+  .me .id{font-size:17px; font-weight:800; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .me .id .at{color:var(--muted2); font-weight:600}
+  .note{font-size:12px; color:var(--muted2); line-height:1.65}
+  .code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:19px; font-weight:700;
+    letter-spacing:.06em; background:#0b0b0e; border:1px dashed var(--line2); border-radius:12px;
+    padding:14px; text-align:center; user-select:all; word-break:break-all;
+  }
+  .events li{align-items:flex-start}
+  .ev{font-size:13px}
+  .ev .name{font-weight:700}
+  .hero{text-align:center; padding:8px 0 2px}
+  .hero .crown{font-size:30px; line-height:1}
+  .hero .win{font-size:clamp(26px,9vw,36px); font-weight:900; letter-spacing:-.02em; margin:8px 0 2px; word-break:break-all}
+  .hero .win .at{color:var(--muted2); font-weight:700}
+  .money{font-size:15px; font-weight:800; color:#ffd479; letter-spacing:.02em}
+  .divider{height:1px; background:var(--line); margin:14px 0}
+  details.rec{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  details.rec summary{cursor:pointer; font-size:12.5px; color:var(--muted); font-weight:700; list-style:none}
+  details.rec summary::-webkit-details-marker{display:none}
+  details.rec summary:before{content:"› "; color:var(--red); font-weight:800}
+  footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7}
+  .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media (max-width:360px){ .count{font-size:30px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="brand"><span class="dot"></span>LAST<span class="thin">ONE</span></div>
+    <div class="madeby" aria-label="만든 사람 강석"><span class="mdot" aria-hidden="true"></span><span class="t">Made by</span><b>강석</b></div>
+  </header>
+  <div class="tagline">마지막 한 명까지</div>
+  <main id="app" aria-live="polite"></main>
+  <footer>
+    LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디만 받고, 비밀번호·전화번호·주소는 받지 않습니다.
+    상금 5,000원은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var API = "https://fkhibjkbzwjrrtdtxhqs.supabase.co/functions/v1/game-api";
+  var K_TOKEN = "lastone.token.v1";
+
+  var S = {
+    state: null,
+    offset: 0,
+    token: null,
+    tick: null,
+    poll: null,
+    notice: "",
+    pending: false,
+    recoveryOpen: false,
+    myCodeOpen: false,
+    recoveryValue: "",
+    recoveryMsg: { type: "", text: "" },
+    joinError: "",
+    joinValue: "",
+    claimError: "",
+    claimDone: false,
+    claimDraft: { real_name: "", bank_name: "", account_number: "" },
+    loadError: false
+  };
+
+  /* ---------- storage: localStorage + cookie ---------- */
+  function readCookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.$?*|{}()\[\]\\\/\+^]/g, "\\$&") + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function setCookie(name, value, days) {
+    var exp = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" + (days * 86400) + "; expires=" + exp + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  }
+  function delCookie(name) {
+    document.cookie = name + "=; path=/; max-age=0; SameSite=Lax";
+  }
+  function getToken() {
+    var t = "";
+    try { t = localStorage.getItem(K_TOKEN) || ""; } catch (e) {}
+    if (!t) t = readCookie("lastone_token");
+    return t;
+  }
+  function saveToken(t) {
+    try { localStorage.setItem(K_TOKEN, t); } catch (e) {}
+    setCookie("lastone_token", t, 180);
+  }
+  function clearToken() {
+    try { localStorage.removeItem(K_TOKEN); } catch (e) {}
+    delCookie("lastone_token");
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  var KST_FMT;
+  function kst(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "-";
+    if (!KST_FMT) {
+      KST_FMT = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "2-digit", hour12: true
+      });
+    }
+    var p = {};
+    KST_FMT.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    var ampm = p.dayPeriod || (h < 12 ? "오전" : "오후");
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    if (!p.hour12 && h >= 12) h12 = h - 12 === 0 ? 12 : h - 12;
+    return p.year + "년 " + p.month + "월 " + p.day + "일 " + ampm + " " + h12 + "시 " + p.minute + "분";
+  }
+  function kstShort(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "-";
+    var f = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+    var p = {};
+    f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    return p.month + "/" + p.day + " " + (p.dayPeriod || (h < 12 ? "오전" : "오후")) + " " + (h % 12 === 0 ? 12 : h % 12) + ":" + p.minute;
+  }
+  function nowServer() { return Date.now() + S.offset; }
+  function typingInApp() {
+    var a = document.activeElement, app = document.getElementById("app");
+    return !!(a && app && app.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName));
+  }
+
+  function api(action, body) {
+    var opts = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ action: action }, body || {})) };
+    if (S.token) opts.headers["x-participant-token"] = S.token;
+    return fetch(API, opts).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "bad_response" }; }).then(function (j) {
+        j._status = r.status; return j;
+      });
+    });
+  }
+  function fetchState() {
+    var headers = {};
+    if (S.token) headers["x-participant-token"] = S.token;
+    return fetch(API + "?action=state&_=" + Date.now(), { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("state failed");
+        if (j.server_now) S.offset = new Date(j.server_now).getTime() - Date.now();
+        var hadToken = !!S.token;
+        if (hadToken && !j.me) {
+          // stored token is no longer valid (reset / removed participant)
+          clearToken();
+          S.token = null;
+          S.notice = "저장된 참가 정보를 찾을 수 없습니다. 다시 참가하거나 복구 코드로 불러와 주세요.";
+        }
+        S.state = j;
+        return j;
+      });
+  }
+
+  /* ---------- rendering ---------- */
+  function statusPill(status) {
+    if (status === "alive") return '<span class="pill alive">🟢 생존 중</span>';
+    if (status === "eliminated") return '<span class="pill out">🔴 탈락</span>';
+    if (status === "winner") return '<span class="pill win">🏆 우승</span>';
+    return '<span class="pill wait">⏳ 참가 대기</span>';
+  }
+  function meCard(me, game) {
+    if (!me) return "";
+    var right = statusPill(me.status);
+    var extra = "";
+    if (me.status === "eliminated" && me.eliminated_at) {
+      extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:#ffb3ba">' + esc(kst(me.eliminated_at)) + '</strong></div>';
+    } else if (me.status === "alive") {
+      extra = '<div class="divider"></div><div class="note">아직 살아 있습니다. 탈락 발표는 정해진 시간에 자동으로 이뤄집니다.</div>';
+    } else if (me.status === "winner") {
+      extra = '<div class="divider"></div><div class="note">최종 우승자입니다. 아래에서 상금 수령 정보를 확인해 주세요.</div>';
+    } else if (me.status === "waiting") {
+      extra = '<div class="divider"></div><div class="note">참가가 완료되었습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</div>';
+    }
+    return '<section class="card"><div class="kicker">내 상태</div>' +
+      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + right + '</div>' +
+      extra + myCodeDetails(me) + '</section>';
+  }
+
+  function meInfoCard(me) {
+    if (!me) return "";
+    return '<section class="card"><div class="kicker">내 참가 정보</div>' +
+      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + statusPill(me.status) + '</div>' +
+      myCodeDetails(me) + '</section>';
+  }
+
+  // 항상 보이는 '내 복구 코드 상세보기' (접고 펼 수 있음)
+  function myCodeDetails(me) {
+    var code = me && me.recovery_code ? me.recovery_code : "";
+    var inner = code
+      ? '<div class="code" id="myCodeValue" style="margin-top:8px">' + esc(code) + '</div>' +
+        '<button class="btn ghost mini" id="copyMyCode" type="button" style="width:100%;min-height:44px;margin-top:10px">복사하기</button>' +
+        '<div class="ok" id="myCodeMsg"></div>'
+      : '<p class="note" style="margin:8px 0 0">이 참가 정보에는 복구 코드가 저장되어 있지 않습니다. 관리자에게 문의해 주세요.</p>';
+    return '<details class="rec" id="myCodeBox"' + (S.myCodeOpen ? ' open' : '') + '>' +
+      '<summary>내 복구 코드 상세보기</summary>' +
+      '<div style="margin-top:10px">' +
+      '<p class="note" style="margin:0 0 2px">다른 기기에서 접속했거나 브라우저 저장 정보가 지워져도, 이 코드를 입력하면 내 참가 상태를 그대로 불러옵니다. 이 화면은 언제든 다시 열어 볼 수 있습니다.</p>' +
+      inner + '</div></details>';
+  }
+  function recoveryBlock() {
+    var m = S.recoveryMsg;
+    return '<details class="rec"' + (S.recoveryOpen ? " open" : "") + ' id="recBox">' +
+      '<summary>복구 코드로 참가 상태 불러오기</summary>' +
+      '<div style="margin-top:10px">' +
+      '<p class="note" style="margin:0 0 8px">다른 기기에서 접속했거나 브라우저 저장 정보가 지워졌다면, 참가할 때 받은 복구 코드(예: LAST-AB12-CD34)를 입력해 주세요.</p>' +
+      '<input id="recInput" value="' + esc(S.recoveryValue) + '" placeholder="LAST-0000-0000" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<button class="btn ghost mini" id="recBtn" style="width:100%;min-height:44px">불러오기</button>' +
+      '<button class="btn ghost mini" id="recCancel" style="width:100%;min-height:44px">닫기</button>' +
+      '</div>' +
+      (m.text ? '<div class="' + (m.type === "ok" ? "ok" : "err") + '">' + esc(m.text) + '</div>' : "") +
+      '</div></details>';
+  }
+
+  function viewJoin(st) {
+    var err = S.joinError ? '<div class="err">' + esc(S.joinError) + '</div>' : "";
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      '<section class="card">' +
+      '<div class="kicker">참가자 모집 중</div>' +
+      '<div class="h">LAST ONE에 참가하기</div>' +
+      '<p class="sub">인스타그램 아이디를 입력하면 참가됩니다. 한 아이디로 한 번만 참가할 수 있습니다.</p>' +
+      '<form id="joinForm" style="margin-top:14px">' +
+      '<input id="joinInput" value="' + esc(S.joinValue) + '" placeholder="@ 인스타그램 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="인스타그램 아이디">' +
+      '<button class="btn" id="joinBtn" type="submit" style="margin-top:10px">참가하기</button>' +
+      '</form>' + err + '</section>' +
+      '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill wait">' + st.stats.total + '명</div></div>' +
+      participantList(st, false) + '</section>' +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function viewWaiting(st) {
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "") +
+      meCard(st.me, st.game) +
+      '<section class="card"><div class="kicker">참가자 모집 중</div>' +
+      '<div class="count" style="font-size:26px;letter-spacing:-.01em">게임 시작 대기 중</div>' +
+      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:#fff">10~60분마다 무작위로 한 명씩</strong> 자동 탈락합니다.</p>' +
+      '<div class="divider"></div>' +
+      '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
+      '</section>' +
+      '<section class="card"><div class="h">참가자 목록</div>' + participantList(st, false) + '</section>' +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function recoveryCard() {
+    return '<section class="card" style="border-color:rgba(255,45,63,.4)">' +
+      '<div class="kicker" style="color:#ff8b96">참가 완료</div>' +
+      '<div class="h">이 복구 코드를 꼭 저장해 두세요</div>' +
+      '<p class="sub">브라우저 저장 정보가 지워지거나 다른 기기에서 접속할 때 필요합니다.</p>' +
+      '<div class="code" id="myCode" style="margin-top:12px">' + esc(S.echoCode) + '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<button class="btn ghost mini" id="copyCode" style="width:100%;min-height:44px">복사하기</button>' +
+      '<button class="btn ghost mini" id="hideCode" style="width:100%;min-height:44px">닫기</button>' +
+      '</div><div class="ok" id="copyMsg"></div>' +
+      '<p class="note" style="margin-top:10px">닫아도 <strong style="color:#fff">내 복구 코드 상세보기</strong>에서 언제든 다시 볼 수 있습니다.</p></section>';
+  }
+
+  function participantList(st) {
+    if (!st.participants.length) return '<p class="note" style="margin:10px 0 0">아직 참가자가 없습니다.</p>';
+    var items = st.participants.map(function (p) {
+      var right = p.status === "eliminated"
+        ? '<span class="when">' + esc(kstShort(p.eliminated_at)) + '</span>'
+        : '';
+      return '<li><span class="who"><span class="at">@</span>' + esc(p.username) + '</span>' + right + '</li>';
+    }).join("");
+    return '<ul class="list" style="margin-top:6px">' + items + '</ul>';
+  }
+
+  function countdownCard(st) {
+    var target = st.game.next_elimination_at ? new Date(st.game.next_elimination_at).getTime() : 0;
+    var left = Math.max(0, target - nowServer());
+    var h = Math.floor(left / 3600000);
+    var m = Math.floor((left % 3600000) / 60000);
+    var s = Math.floor((left % 60000) / 1000);
+    var overdue = target && left <= 0;
+    return '<section class="card" style="border-color:rgba(255,45,63,.35)">' +
+      '<div class="kicker" style="color:#ff8b96">다음 탈락까지</div>' +
+      (overdue
+        ? '<div class="count red" style="font-size:26px;letter-spacing:-.01em">탈락 처리 중…</div><p class="sub" style="margin-top:6px">잠시 후 결과가 반영됩니다.</p>'
+        : '<div class="count red" id="cd"><span id="cdH">' + pad(h) + '</span><span class="u">시간</span> <span id="cdM">' + pad(m) + '</span><span class="u">분</span> <span id="cdS">' + pad(s) + '</span><span class="u">초</span></div>') +
+      '<p class="sub" style="margin-top:8px">서버에 저장된 예정 시간을 기준으로 계산합니다. 사이트를 닫아도 탈락은 자동으로 진행됩니다.</p>' +
+      '</section>';
+  }
+
+  function statsCard(st) {
+    return '<section class="card"><div class="kicker">생존 현황</div><div class="stats">' +
+      '<div class="stat"><div class="k">전체 참가자</div><div class="v">' + st.stats.total + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">현재 생존자</div><div class="v">' + st.stats.alive + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">탈락자</div><div class="v">' + st.stats.eliminated + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">생존률</div><div class="v">' + (st.stats.survival_rate % 1 === 0 ? st.stats.survival_rate : st.stats.survival_rate.toFixed(1)) + '<small>%</small></div></div>' +
+      '</div></section>';
+  }
+
+  function eventsCard(st) {
+    if (!st.events.length) return '<section class="card"><div class="h">탈락 기록</div><p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
+    var items = st.events.map(function (e) {
+      var label = e.type === "winner" ? "🏆" : "☠️";
+      var text = e.type === "winner"
+        ? '<span class="name">@' + esc(e.username) + '</span> 최종 우승했습니다.'
+        : '<span class="name">@' + esc(e.username) + '</span> 탈락했습니다.';
+      return '<li><span class="ev">' + label + ' ' + text + '</span><span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+    }).join("");
+    return '<section class="card"><div class="h">탈락 기록</div><ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
+  }
+
+  function viewRunning(st) {
+    var alive = st.participants.filter(function (p) { return p.status === "alive"; });
+    var out = st.participants.filter(function (p) { return p.status === "eliminated"; });
+    var list = "";
+    if (alive.length) {
+      list += '<div class="kicker" style="margin-top:0">생존자 ' + alive.length + '명</div><ul class="list">' +
+        alive.map(function (p) { return '<li><span class="who"><span class="at">@</span>' + esc(p.username) + '</span><span class="pill alive">🟢</span></li>'; }).join("") + '</ul>';
+    }
+    if (out.length) {
+      list += '<div class="kicker" style="margin-top:14px">탈락자 ' + out.length + '명</div><ul class="list">' +
+        out.map(function (p) { return '<li><span class="who" style="color:#c9c9d2"><span class="at">@</span>' + esc(p.username) + '</span><span class="when">' + esc(kstShort(p.eliminated_at)) + '</span></li>'; }).join("") + '</ul>';
+    }
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "") +
+      countdownCard(st) +
+      (st.me ? meCard(st.me, st.game) : noticeVisitor(st)) +
+      statsCard(st) +
+      eventsCard(st) +
+      '<section class="card"><div class="h">참가자 현황</div>' + list + '</section>' +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function noticeVisitor(st) {
+    return '<section class="card"><div class="h">참가하지 않은 상태로 보고 있습니다</div>' +
+      '<p class="note" style="margin:6px 0 0">이미 참가가 마감되어 새로 참가할 수 없습니다. 전에 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p></section>';
+  }
+
+  function claimCard(st) {
+    var me = st.me;
+    if (!me) return "";
+    if (!me.is_winner) {
+      if (me.status === "eliminated") {
+        return '<section class="card"><div class="h">최종 결과</div><p class="note" style="margin:6px 0 0">아쉽게도 <strong style="color:#ffb3ba">탈락</strong>하셨습니다. 탈락 시간: ' + esc(kst(me.eliminated_at)) + '</p></section>';
+      }
+      return "";
+    }
+    if (me.claim_submitted || S.claimDone) {
+      return '<section class="card" style="border-color:rgba(47,191,113,.35)">' +
+        '<div class="kicker" style="color:#7ee2a6">계좌 정보 제출 완료</div>' +
+        '<div class="h">상금 수령 정보가 접수되었습니다</div>' +
+        '<p class="note" style="margin:6px 0 0">관리자가 확인한 뒤 5,000원을 보내 드립니다. ' +
+        (st.game.prize_paid ? '<strong style="color:#7ee2a6">지급 완료</strong>로 표시되어 있습니다.' : '지급이 끝나면 이 화면에 표시됩니다.') +
+        '</p></section>';
+    }
+    var bank = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크", "케이뱅크", "SC제일은행", "부산은행", "대구은행", "경남은행", "광주은행", "전북은행", "제주은행", "수협은행", "새마을금고", "우체국", "카카오뱅크(증권)"];
+    return '<section class="card" style="border-color:rgba(224,165,38,.4)">' +
+      '<div class="kicker" style="color:#ffd479">상금 수령 정보</div>' +
+      '<div class="h">LAST ONE 우승을 축하합니다!</div>' +
+      '<p class="sub">' + esc('상금 5,000원을 지급하기 위해 계좌 정보를 입력해 주세요.') + '</p>' +
+      '<form id="claimForm" style="margin-top:12px">' +
+      '<label class="f" for="rname">실명</label><input id="rname" value="' + esc(S.claimDraft.real_name) + '" autocomplete="name" placeholder="예: 홍길동" maxlength="30">' +
+      '<label class="f" for="bank">은행명</label><input id="bank" value="' + esc(S.claimDraft.bank_name) + '" list="bankList" placeholder="예: 국민은행" maxlength="20" autocomplete="off">' +
+      '<datalist id="bankList">' + bank.map(function (b) { return '<option value="' + b + '">'; }).join("") + '</datalist>' +
+      '<label class="f" for="acct">계좌번호</label><input id="acct" value="' + esc(S.claimDraft.account_number) + '" inputmode="numeric" placeholder="숫자만 입력해도 됩니다" maxlength="25" autocomplete="off">' +
+      '<button class="btn" type="submit" style="margin-top:14px">계좌 정보 제출</button>' +
+      (S.claimError ? '<div class="err">' + esc(S.claimError) + '</div>' : "") +
+      '</form>' +
+      '<p class="note" style="margin-top:10px">입력한 정보는 관리자만 볼 수 있고, 상금 지급 목적으로만 사용됩니다.</p></section>';
+  }
+
+  function viewFinished(st) {
+    var g = st.game;
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "") +
+      '<section class="card" style="border-color:rgba(224,165,38,.45)">' +
+      '<div class="hero"><div class="crown">🏆</div>' +
+      '<div class="kicker" style="margin-top:8px">LAST ONE 게임 종료</div>' +
+      '<div class="note">최종 우승자</div>' +
+      '<div class="win"><span class="at">@</span>' + esc(g.winner_username || "-") + '</div>' +
+      '<p class="sub" style="margin-top:8px">축하합니다! 끝까지 살아남았습니다.</p>' +
+      '<div class="money" style="margin-top:10px">상금 5,000원</div>' +
+      '<div style="margin-top:10px">' + (g.prize_paid ? '<span class="pill alive">지급 완료</span>' : '<span class="pill wait">지급 준비 중</span>') + '</div>' +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<div class="stats">' +
+      '<div class="stat"><div class="k">최종 참가자</div><div class="v">' + st.stats.total + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">총 탈락자</div><div class="v">' + st.stats.eliminated + '<small>명</small></div></div>' +
+      '<div class="stat" style="grid-column:1/-1"><div class="k">게임 시작</div><div class="v" style="font-size:13.5px;font-weight:700;margin-top:4px">' + esc(kst(g.started_at)) + '</div></div>' +
+      '<div class="stat" style="grid-column:1/-1"><div class="k">게임 종료</div><div class="v" style="font-size:13.5px;font-weight:700;margin-top:4px">' + esc(kst(g.ended_at)) + '</div></div>' +
+      '</div></section>' +
+      (st.me ? meInfoCard(st.me) : "") +
+      claimCard(st) +
+      eventsCard(st) +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function render() {
+    var app = document.getElementById("app");
+    var st = S.state;
+    if (!st) {
+      app.innerHTML = S.loadError
+        ? '<section class="card"><div class="h">연결하지 못했습니다</div><p class="note" style="margin:6px 0 12px">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p><button class="btn ghost" id="retryBtn">다시 시도</button></section>'
+        : '<section class="card"><p class="note" style="margin:0">불러오는 중…</p></section>';
+      var rb = document.getElementById("retryBtn");
+      if (rb) rb.addEventListener("click", function () { S.loadError = false; render(); refresh(); });
+      return;
+    }
+    var html;
+    if (st.game.status === "recruiting") {
+      html = st.me ? viewWaiting(st) : viewJoin(st);
+    } else if (st.game.status === "running") {
+      html = viewRunning(st);
+    } else {
+      html = viewFinished(st);
+    }
+    app.innerHTML = html;
+    bind();
+    startTick();
+  }
+
+  function copyText(code, msgId, okMsg) {
+    if (!code) return;
+    var done = function () { var m = document.getElementById(msgId); if (m) m.textContent = okMsg; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = code; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function bind() {
+    var joinForm = document.getElementById("joinForm");
+    if (joinForm) joinForm.addEventListener("submit", function (e) { e.preventDefault(); doJoin(); });
+    var copy = document.getElementById("copyCode");
+    if (copy) copy.addEventListener("click", function () {
+      copyText(S.echoCode || "", "copyMsg", "복사했습니다. 안전한 곳에 저장해 두세요.");
+    });
+    var myBox = document.getElementById("myCodeBox");
+    if (myBox) myBox.addEventListener("toggle", function () { S.myCodeOpen = myBox.open; });
+    var myCopy = document.getElementById("copyMyCode");
+    if (myCopy) myCopy.addEventListener("click", function () {
+      var code = (S.state && S.state.me && S.state.me.recovery_code) || "";
+      copyText(code, "myCodeMsg", "복사했습니다.");
+    });
+    var hide = document.getElementById("hideCode");
+    if (hide) hide.addEventListener("click", function () { S.echoCode = ""; render(); });
+    var recBox = document.getElementById("recBox");
+    if (recBox) recBox.addEventListener("toggle", function () { S.recoveryOpen = recBox.open; });
+    var recBtn = document.getElementById("recBtn");
+    if (recBtn) recBtn.addEventListener("click", doRecover);
+    var recCancel = document.getElementById("recCancel");
+    if (recCancel) recCancel.addEventListener("click", function () {
+      var d = document.getElementById("recBox"); if (d) d.open = false;
+      S.recoveryOpen = false; S.recoveryMsg = { type: "", text: "" }; S.recoveryValue = "";
+    });
+    var recInput = document.getElementById("recInput");
+    if (recInput) {
+      recInput.addEventListener("input", function () { S.recoveryValue = recInput.value; });
+      recInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doRecover(); } });
+    }
+    var claimForm = document.getElementById("claimForm");
+    if (claimForm) claimForm.addEventListener("submit", function (e) { e.preventDefault(); doClaim(); });
+    ["rname:real_name", "bank:bank_name", "acct:account_number"].forEach(function (pair) {
+      var parts = pair.split(":");
+      var el = document.getElementById(parts[0]);
+      if (el) el.addEventListener("input", function () { S.claimDraft[parts[1]] = el.value; });
+    });
+  }
+
+  function startTick() {
+    if (S.tick) clearInterval(S.tick);
+    var st = S.state;
+    if (!st || st.game.status !== "running" || !st.game.next_elimination_at) return;
+    var target = new Date(st.game.next_elimination_at).getTime();
+    S.tick = setInterval(function () {
+      if (!document.getElementById("cdS")) return;
+      var left = Math.max(0, target - nowServer());
+      if (left <= 0) { clearInterval(S.tick); S.tick = null; refresh(); return; }
+      var h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000), s = Math.floor((left % 60000) / 1000);
+      var el;
+      el = document.getElementById("cdH"); if (el) el.textContent = pad(h);
+      el = document.getElementById("cdM"); if (el) el.textContent = pad(m);
+      el = document.getElementById("cdS"); if (el) el.textContent = pad(s);
+    }, 1000);
+  }
+
+  /* ---------- actions ---------- */
+  function refresh() {
+    return fetchState().then(function () { S.loadError = false; render(); })
+      .catch(function () { S.loadError = true; render(); });
+  }
+
+  function doJoin() {
+    if (S.pending) return;
+    var input = document.getElementById("joinInput");
+    var btn = document.getElementById("joinBtn");
+    var v = input ? input.value : "";
+    S.joinError = "";
+    S.joinValue = v;
+    if (!v.trim()) { S.joinError = "인스타그램 아이디를 입력해 주세요."; render(); return; }
+    S.pending = true;
+    if (btn) { btn.disabled = true; btn.textContent = "참가 처리 중…"; }
+    api("join", { username: v }).then(function (j) {
+      S.pending = false;
+      if (j && j.ok) {
+        saveToken(j.participant_token);
+        S.token = j.participant_token;
+        S.echoCode = j.recovery_code;
+        S.joinValue = "";
+        S.notice = "";
+        return refresh();
+      }
+      S.joinError = (j && j.message) || "참가에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      refresh();
+    }).catch(function () {
+      S.pending = false;
+      S.joinError = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
+  function doRecover() {
+    var input = document.getElementById("recInput");
+    var code = (input && input.value) || S.recoveryValue || "";
+    S.recoveryValue = code;
+    S.recoveryMsg = { type: "", text: "" };
+    if (!code.trim()) { S.recoveryMsg = { type: "err", text: "복구 코드를 입력해 주세요." }; S.recoveryOpen = true; render(); return; }
+    api("recover", { recovery_code: code }).then(function (j) {
+      if (j && j.ok) {
+        saveToken(j.participant_token);
+        S.token = j.participant_token;
+        S.recoveryOpen = false;
+        S.recoveryValue = "";
+        S.recoveryMsg = { type: "", text: "" };
+        S.notice = "";
+        return refresh();
+      }
+      S.recoveryOpen = true;
+      S.recoveryMsg = { type: "err", text: (j && j.message) || "복구 코드를 찾을 수 없습니다." };
+      render();
+    }).catch(function () {
+      S.recoveryOpen = true;
+      S.recoveryMsg = { type: "err", text: "네트워크 오류가 발생했습니다." };
+      render();
+    });
+  }
+
+  function doClaim() {
+    var rn = document.getElementById("rname"), bk = document.getElementById("bank"), ac = document.getElementById("acct");
+    if (rn) S.claimDraft.real_name = rn.value;
+    if (bk) S.claimDraft.bank_name = bk.value;
+    if (ac) S.claimDraft.account_number = ac.value;
+    var body = { real_name: S.claimDraft.real_name.trim(), bank_name: S.claimDraft.bank_name.trim(), account_number: S.claimDraft.account_number.trim() };
+    S.claimError = "";
+    if (!body.real_name) { S.claimError = "실명을 입력해 주세요."; render(); return; }
+    if (!body.bank_name) { S.claimError = "은행명을 입력해 주세요."; render(); return; }
+    if (!/^[0-9\-]{6,25}$/.test(body.account_number.replace(/\s+/g, ""))) { S.claimError = "계좌번호는 숫자와 - 만으로 6자 이상 입력해 주세요."; render(); return; }
+    api("claim-prize", body).then(function (j) {
+      if (j && j.ok) { S.claimDone = true; S.claimDraft = { real_name: "", bank_name: "", account_number: "" }; return refresh(); }
+      S.claimError = (j && j.message) || "제출에 실패했습니다.";
+      render();
+    }).catch(function () { S.claimError = "네트워크 오류가 발생했습니다."; render(); });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    S.token = getToken();
+    S.echoCode = "";
+    refresh();
+    S.poll = setInterval(function () {
+      if (document.hidden || typingInApp()) return;
+      fetchState().then(function () { render(); }).catch(function () {});
+    }, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
