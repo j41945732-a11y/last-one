@@ -117,9 +117,25 @@
   details.rec summary{cursor:pointer; font-size:12.5px; color:var(--muted); font-weight:700; list-style:none}
   details.rec summary::-webkit-details-marker{display:none}
   details.rec summary:before{content:"› "; color:var(--red); font-weight:800}
-  footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7}
+  footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7; word-break:keep-all}
   .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  /* ---- 참가 화면: 게임 진행 방식 4줄 안내 + 필수 확인 체크 ---- */
+  .rules{margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 14px 5px}
+  .rules .rt{font-size:10.5px; letter-spacing:.16em; color:var(--muted2); font-weight:800; margin-bottom:9px}
+  .rules ol{list-style:none; margin:0; padding:0; counter-reset:rg}
+  .rules li{position:relative; counter-increment:rg; padding:0 0 9px 25px; font-size:12.5px; line-height:1.5; color:#cfcfd8; letter-spacing:-.01em; word-break:keep-all}
+  .rules li:before{content:counter(rg); position:absolute; left:0; top:1px; width:17px; height:17px; border-radius:50%; background:rgba(255,45,63,.12); border:1px solid rgba(255,45,63,.42); color:#ff8b96; font-size:10px; font-weight:800; line-height:15px; text-align:center}
+  .rules b{color:#fff; font-weight:800}
+  .agree{position:relative; display:flex; align-items:center; gap:10px; margin-top:12px; padding:12px 13px; border-radius:12px; border:1px solid var(--line2); background:#0c0c0f; cursor:pointer; user-select:none}
+  .agree.on{border-color:rgba(255,45,63,.5); background:rgba(255,45,63,.06)}
+  .agree input[type=checkbox]{position:absolute; left:0; top:0; width:1px; height:1px; min-height:0; padding:0; margin:0; opacity:0; pointer-events:none}
+  .agree .box{position:relative; flex:0 0 auto; width:20px; height:20px; border-radius:6px; border:1.5px solid #4a4a55; background:#111114}
+  .agree input:checked ~ .box{background:var(--red); border-color:var(--red)}
+  .agree input:checked ~ .box:after{content:""; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg)}
+  .agree input:focus-visible ~ .box{outline:2px solid rgba(255,45,63,.65); outline-offset:2px}
+  .agree .txt{font-size:12.5px; font-weight:700; color:#e6e6ec; line-height:1.45; word-break:keep-all}
+  .agree .req{margin-left:auto; flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.06em; color:#ff8b96; border:1px solid rgba(255,45,63,.35); background:rgba(255,45,63,.10); border-radius:99px; padding:2px 7px}
   /* ---- 결과 화면: 내 탈락 / 내 우승 / 최종 우승자 요약 ---- */
   .result-hero{padding:22px 16px 20px; text-align:center; border-radius:18px; border:1.5px solid var(--line2); background:var(--panel)}
   .result-hero .flag{display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.14em}
@@ -170,7 +186,8 @@
   <div class="tagline">마지막 한 명까지</div>
   <main id="app" aria-live="polite"></main>
   <footer>
-    LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디만 받고, 비밀번호·전화번호·주소는 받지 않습니다.
+    LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
+    전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 5,000원은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
   </footer>
 </div>
@@ -194,6 +211,8 @@
     recoveryMsg: { type: "", text: "" },
     joinError: "",
     joinValue: "",
+    phoneValue: "",
+    agree: false,
     claimError: "",
     claimDone: false,
     claimDraft: { real_name: "", bank_name: "", account_number: "" },
@@ -267,7 +286,12 @@
   function nowServer() { return Date.now() + S.offset; }
   function typingInApp() {
     var a = document.activeElement, app = document.getElementById("app");
-    return !!(a && app && app.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName));
+    if (!(a && app && app.contains(a))) return false;
+    if (a.tagName === "TEXTAREA") return true;
+    if (a.tagName !== "INPUT") return false;
+    // 체크박스에 포커스가 있어도 폴링은 계속 돌아야 한다 (텍스트 입력 중에만 화면을 보류)
+    var t = (a.type || "text").toLowerCase();
+    return t !== "checkbox" && t !== "radio" && t !== "button" && t !== "submit";
   }
 
   function api(action, body) {
@@ -360,16 +384,44 @@
       '</div></details>';
   }
 
+  // 게임 진행 방식 — 처음 보는 친구도 5초에 이해하는 4줄 요약
+  function rulesBlock() {
+    return '<div class="rules" role="region" aria-label="게임 진행 방식">' +
+      '<div class="rt">게임 진행 방식</div>' +
+      '<ol>' +
+      '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
+      '<li><b>자동 탈락</b> 시작 후 <b>10~60분 랜덤</b>으로 무작위 1명씩 자동 탈락 · 창을 닫아도 진행</li>' +
+      '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
+      '<li><b>최종 우승</b> 마지막까지 살아남은 <b>최후의 1명</b>에게 상금 5,000원 · 계좌 입력은 우승자만</li>' +
+      '</ol></div>';
+  }
+
+  // 체크 + 아이디 + 전화번호가 모두 채워져야 참가 가능
+  function canJoin() {
+    return !!S.agree && !!String(S.joinValue || "").trim() && !!String(S.phoneValue || "").trim();
+  }
+
   function viewJoin(st) {
     var err = S.joinError ? '<div class="err">' + esc(S.joinError) + '</div>' : "";
+    var open = canJoin();
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       '<section class="card">' +
       '<div class="kicker">참가자 모집 중</div>' +
       '<div class="h">LAST ONE에 참가하기</div>' +
-      '<p class="sub">인스타그램 아이디를 입력하면 참가됩니다. 한 아이디로 한 번만 참가할 수 있습니다.</p>' +
-      '<form id="joinForm" style="margin-top:14px">' +
-      '<input id="joinInput" value="' + esc(S.joinValue) + '" placeholder="@ 인스타그램 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="인스타그램 아이디">' +
-      '<button class="btn" id="joinBtn" type="submit" style="margin-top:10px">참가하기</button>' +
+      '<p class="sub">인스타그램 아이디와 전화번호(중복 참가 방지용, 비공개)로 1인 1회 참가합니다.</p>' +
+      rulesBlock() +
+      '<form id="joinForm" style="margin-top:2px">' +
+      '<label class="agree' + (S.agree ? ' on' : '') + '" id="agreeLabel">' +
+      '<input type="checkbox" id="agreeCheck"' + (S.agree ? ' checked' : '') + ' aria-label="위 게임 진행 방식을 확인했습니다">' +
+      '<span class="box" aria-hidden="true"></span>' +
+      '<span class="txt">위 게임 진행 방식을 확인했습니다</span>' +
+      '<span class="req">필수</span>' +
+      '</label>' +
+      '<input id="joinInput" value="' + esc(S.joinValue) + '" placeholder="@ 인스타그램 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="인스타그램 아이디" style="margin-top:12px">' +
+      '<input id="phoneInput" type="tel" inputmode="numeric" value="' + esc(S.phoneValue) + '" placeholder="전화번호 (예: 010-1234-5678)" autocomplete="tel" spellcheck="false" maxlength="20" aria-label="전화번호" style="margin-top:10px">' +
+      '<p class="note" style="margin:8px 2px 0">전화번호는 1인 1회 참가 확인에만 쓰이고, <strong style="color:#fff">다른 참가자에게 공개되지 않습니다.</strong></p>' +
+      '<button class="btn" id="joinBtn" type="submit" style="margin-top:12px"' + (open ? '' : ' disabled') + '>참가하기</button>' +
+      '<p class="note" id="agreeHint" style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '">체크하고 아이디·전화번호를 모두 입력하면 참가할 수 있습니다.</p>' +
       '</form>' + err + '</section>' +
       '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill wait">' + st.stats.total + '명</div></div>' +
       participantList(st, false) + '</section>' +
@@ -625,9 +677,34 @@
     }
   }
 
+  // 체크·입력 상태를 화면 전체 다시 그리지 않고 즉시 반영 (15초 폴링에도 체크·입력값 유지)
+  function applyAgree() {
+    var btn = document.getElementById("joinBtn");
+    var lab = document.getElementById("agreeLabel");
+    var hint = document.getElementById("agreeHint");
+    var open = canJoin();
+    if (lab) lab.className = "agree" + (S.agree ? " on" : "");
+    if (btn) btn.disabled = !open;
+    if (hint) hint.style.display = open ? "none" : "";
+  }
+
+  // 입력을 고치기 시작하면 지난 오류 문구를 지운다(포커스는 그대로)
+  function clearJoinError() {
+    if (!S.joinError) return;
+    S.joinError = "";
+    var e = document.querySelector(".err");
+    if (e && e.parentNode) e.parentNode.removeChild(e);
+  }
+
   function bind() {
     var joinForm = document.getElementById("joinForm");
     if (joinForm) joinForm.addEventListener("submit", function (e) { e.preventDefault(); doJoin(); });
+    var agree = document.getElementById("agreeCheck");
+    if (agree) agree.addEventListener("change", function () { S.agree = !!agree.checked; applyAgree(); });
+    var joinInput = document.getElementById("joinInput");
+    if (joinInput) joinInput.addEventListener("input", function () { S.joinValue = joinInput.value; clearJoinError(); applyAgree(); });
+    var phoneInput = document.getElementById("phoneInput");
+    if (phoneInput) phoneInput.addEventListener("input", function () { S.phoneValue = phoneInput.value; clearJoinError(); applyAgree(); });
     var copy = document.getElementById("copyCode");
     if (copy) copy.addEventListener("click", function () {
       copyText(S.echoCode || "", "copyMsg", "복사했습니다. 안전한 곳에 저장해 두세요.");
@@ -690,20 +767,31 @@
   function doJoin() {
     if (S.pending) return;
     var input = document.getElementById("joinInput");
+    var phoneEl = document.getElementById("phoneInput");
     var btn = document.getElementById("joinBtn");
-    var v = input ? input.value : "";
+    var v = input ? input.value : S.joinValue;
+    var p = phoneEl ? phoneEl.value : S.phoneValue;
     S.joinError = "";
     S.joinValue = v;
+    S.phoneValue = p;
+    if (!S.agree) { S.joinError = "게임 진행 방식 확인에 체크해 주세요."; render(); return; }
     if (!v.trim()) { S.joinError = "인스타그램 아이디를 입력해 주세요."; render(); return; }
+    if (!p.trim()) { S.joinError = "전화번호를 입력해 주세요."; render(); return; }
+    if (!/^01[0-9]{8,9}$/.test(p.replace(/[^0-9]/g, ""))) {
+      S.joinError = "전화번호 형식을 확인해 주세요 (예: 010-1234-5678).";
+      render(); return;
+    }
     S.pending = true;
     if (btn) { btn.disabled = true; btn.textContent = "참가 처리 중…"; }
-    api("join", { username: v }).then(function (j) {
+    api("join", { username: v, phone: p }).then(function (j) {
       S.pending = false;
       if (j && j.ok) {
         saveToken(j.participant_token);
         S.token = j.participant_token;
         S.echoCode = j.recovery_code;
         S.joinValue = "";
+        S.phoneValue = "";
+        S.agree = false;
         S.notice = "";
         return refresh();
       }
