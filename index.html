@@ -390,7 +390,7 @@
       '<div class="rt">게임 진행 방식</div>' +
       '<ol>' +
       '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
-      '<li><b>자동 탈락</b> 시작 후 <b>10~60분 랜덤</b>으로 무작위 1명씩 자동 탈락 · 창을 닫아도 진행</li>' +
+      '<li><b>자동 탈락</b> 시작 후 <b>정해진 간격</b>마다 무작위로 자동 탈락 · 창을 닫아도 진행</li>' +
       '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
       '<li><b>최종 우승</b> 마지막까지 살아남은 <b>최후의 1명</b>에게 상금 5,000원 · 계좌 입력은 우승자만</li>' +
       '</ol></div>';
@@ -424,7 +424,7 @@
       '<p class="note" id="agreeHint" style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '">체크하고 아이디·전화번호를 모두 입력하면 참가할 수 있습니다.</p>' +
       '</form>' + err + '</section>' +
       '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill wait">' + st.stats.total + '명</div></div>' +
-      participantList(st, false) + '</section>' +
+      '<p class="note" style="margin:8px 2px 0">인원 수만 표시됩니다. <strong style="color:#fff">참가자 아이디는 공개되지 않습니다.</strong></p></section>' +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
 
@@ -434,11 +434,10 @@
       meCard(st.me, st.game) +
       '<section class="card"><div class="kicker">참가자 모집 중</div>' +
       '<div class="count" style="font-size:26px;letter-spacing:-.01em">게임 시작 대기 중</div>' +
-      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:#fff">10~60분마다 무작위로 한 명씩</strong> 자동 탈락합니다.</p>' +
+      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:#fff">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
       '<div class="divider"></div>' +
       '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
       '</section>' +
-      '<section class="card"><div class="h">참가자 목록</div>' + participantList(st, false) + '</section>' +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
 
@@ -453,17 +452,6 @@
       '<button class="btn ghost mini" id="hideCode" style="width:100%;min-height:44px">닫기</button>' +
       '</div><div class="ok" id="copyMsg"></div>' +
       '<p class="note" style="margin-top:10px">닫아도 <strong style="color:#fff">내 복구 코드 상세보기</strong>에서 언제든 다시 볼 수 있습니다.</p></section>';
-  }
-
-  function participantList(st) {
-    if (!st.participants.length) return '<p class="note" style="margin:10px 0 0">아직 참가자가 없습니다.</p>';
-    var items = st.participants.map(function (p) {
-      var right = p.status === "eliminated"
-        ? '<span class="when">' + esc(kstShort(p.eliminated_at)) + '</span>'
-        : '';
-      return '<li><span class="who"><span class="at">@</span>' + esc(p.username) + '</span>' + right + '</li>';
-    }).join("");
-    return '<ul class="list" style="margin-top:6px">' + items + '</ul>';
   }
 
   function countdownCard(st) {
@@ -504,24 +492,12 @@
   }
 
   function viewRunning(st) {
-    var alive = st.participants.filter(function (p) { return p.status === "alive"; });
-    var out = st.participants.filter(function (p) { return p.status === "eliminated"; });
-    var list = "";
-    if (alive.length) {
-      list += '<div class="kicker" style="margin-top:0">생존자 ' + alive.length + '명</div><ul class="list">' +
-        alive.map(function (p) { return '<li><span class="who"><span class="at">@</span>' + esc(p.username) + '</span><span class="pill alive">🟢</span></li>'; }).join("") + '</ul>';
-    }
-    if (out.length) {
-      list += '<div class="kicker" style="margin-top:14px">탈락자 ' + out.length + '명</div><ul class="list">' +
-        out.map(function (p) { return '<li><span class="who" style="color:#c9c9d2"><span class="at">@</span>' + esc(p.username) + '</span><span class="when">' + esc(kstShort(p.eliminated_at)) + '</span></li>'; }).join("") + '</ul>';
-    }
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       (S.echoCode ? recoveryCard() : "") +
       countdownCard(st) +
       (st.me ? meCard(st.me, st.game) : noticeVisitor(st)) +
       statsCard(st) +
       eventsCard(st) +
-      '<section class="card"><div class="h">참가자 현황</div>' + list + '</section>' +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
 
