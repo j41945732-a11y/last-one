@@ -120,6 +120,44 @@
   footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7}
   .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  /* ---- 결과 화면: 내 탈락 / 내 우승 / 최종 우승자 요약 ---- */
+  .result-hero{padding:22px 16px 20px; text-align:center; border-radius:18px; border:1.5px solid var(--line2); background:var(--panel)}
+  .result-hero .flag{display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.14em}
+  .result-hero .handle{font-size:clamp(27px,9.5vw,35px); font-weight:900; letter-spacing:-.02em; line-height:1.18; margin:12px 0 4px; word-break:break-all; color:#fff}
+  .result-hero .handle .at{color:var(--muted2); font-weight:800}
+  .result-hero .state{font-size:18px; font-weight:900; letter-spacing:-.01em}
+  .result-hero .msg{font-size:13px; line-height:1.65; margin:10px 0 0; color:var(--muted)}
+  .result-hero .stamp{display:inline-block; margin-top:16px; padding:10px 16px; border-radius:12px; background:rgba(0,0,0,.34)}
+  .result-hero .stamp .k{font-size:10.5px; letter-spacing:.14em; font-weight:700; color:var(--muted2)}
+  .result-hero .stamp .v{font-size:13.5px; font-weight:800; color:#fff; margin-top:2px}
+  .result-hero.out{
+    border-color:rgba(255,45,63,.62);
+    background:radial-gradient(120% 80% at 50% 0%, rgba(255,45,63,.20), rgba(255,45,63,0) 72%), linear-gradient(180deg,#1c0c10,#121013);
+    box-shadow:0 0 0 1px rgba(255,45,63,.10), 0 16px 36px rgba(255,45,63,.10);
+  }
+  .result-hero.out .flag{color:#ff8b96; background:rgba(255,45,63,.16); border:1px solid rgba(255,45,63,.48)}
+  .result-hero.out .state{color:#ff5566}
+  .result-hero.out .msg{color:#e9cdd1}
+  .result-hero.out .stamp{border:1px solid rgba(255,45,63,.30)}
+  .result-hero.win{
+    border-color:rgba(224,165,38,.62);
+    background:radial-gradient(120% 80% at 50% 0%, rgba(224,165,38,.18), rgba(224,165,38,0) 72%), linear-gradient(180deg,#1b1608,#121013);
+    box-shadow:0 0 0 1px rgba(224,165,38,.10), 0 16px 36px rgba(224,165,38,.10);
+  }
+  .result-hero.win .flag{color:#ffd479; background:rgba(224,165,38,.16); border:1px solid rgba(224,165,38,.48)}
+  .result-hero.win .state{color:#ffd479}
+  .winner-box{display:flex; align-items:center; gap:11px; margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--panel2); border:1px solid var(--line)}
+  .winner-box .ico{flex:0 0 auto; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:10px; background:rgba(224,165,38,.12); border:1px solid rgba(224,165,38,.26)}
+  .winner-box .k{font-size:10.5px; letter-spacing:.14em; font-weight:700; color:var(--muted2)}
+  .winner-box .n{font-size:14.5px; font-weight:800; letter-spacing:-.01em; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .winner-box .n .at{color:var(--muted2)}
+  .winner-box .r{margin-left:auto; flex:0 0 auto; text-align:right}
+  .winner-box .pr{font-size:12.5px; font-weight:800; color:#ffd479; white-space:nowrap}
+  .winner-box .st{margin-top:3px}
+  .winner-box .st .pill{font-size:10.5px; padding:2px 8px}
+  .meta{display:grid; grid-template-columns:58px 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--line); font-size:12px}
+  .meta .k{color:var(--muted2); font-weight:600; font-size:11.5px; padding-top:1px; white-space:nowrap}
+  .meta .v{font-weight:700; text-align:right; line-height:1.45}
   @media (max-width:360px){ .count{font-size:30px} }
 </style>
 </head>
@@ -442,13 +480,7 @@
 
   function claimCard(st) {
     var me = st.me;
-    if (!me) return "";
-    if (!me.is_winner) {
-      if (me.status === "eliminated") {
-        return '<section class="card"><div class="h">최종 결과</div><p class="note" style="margin:6px 0 0">아쉽게도 <strong style="color:#ffb3ba">탈락</strong>하셨습니다. 탈락 시간: ' + esc(kst(me.eliminated_at)) + '</p></section>';
-      }
-      return "";
-    }
+    if (!me || !me.is_winner) return "";
     if (me.claim_submitted || S.claimDone) {
       return '<section class="card" style="border-color:rgba(47,191,113,.35)">' +
         '<div class="kicker" style="color:#7ee2a6">계좌 정보 제출 완료</div>' +
@@ -460,7 +492,7 @@
     var bank = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크", "케이뱅크", "SC제일은행", "부산은행", "대구은행", "경남은행", "광주은행", "전북은행", "제주은행", "수협은행", "새마을금고", "우체국", "카카오뱅크(증권)"];
     return '<section class="card" style="border-color:rgba(224,165,38,.4)">' +
       '<div class="kicker" style="color:#ffd479">상금 수령 정보</div>' +
-      '<div class="h">LAST ONE 우승을 축하합니다!</div>' +
+      '<div class="h">상금 받을 계좌를 입력해 주세요</div>' +
       '<p class="sub">' + esc('상금 5,000원을 지급하기 위해 계좌 정보를 입력해 주세요.') + '</p>' +
       '<form id="claimForm" style="margin-top:12px">' +
       '<label class="f" for="rname">실명</label><input id="rname" value="' + esc(S.claimDraft.real_name) + '" autocomplete="name" placeholder="예: 홍길동" maxlength="30">' +
@@ -473,28 +505,84 @@
       '<p class="note" style="margin-top:10px">입력한 정보는 관리자만 볼 수 있고, 상금 지급 목적으로만 사용됩니다.</p></section>';
   }
 
-  function viewFinished(st) {
-    var g = st.game;
-    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
-      (S.echoCode ? recoveryCard() : "") +
-      '<section class="card" style="border-color:rgba(224,165,38,.45)">' +
-      '<div class="hero"><div class="crown">🏆</div>' +
-      '<div class="kicker" style="margin-top:8px">LAST ONE 게임 종료</div>' +
-      '<div class="note">최종 우승자</div>' +
-      '<div class="win"><span class="at">@</span>' + esc(g.winner_username || "-") + '</div>' +
-      '<p class="sub" style="margin-top:8px">축하합니다! 끝까지 살아남았습니다.</p>' +
-      '<div class="money" style="margin-top:10px">상금 5,000원</div>' +
-      '<div style="margin-top:10px">' + (g.prize_paid ? '<span class="pill alive">지급 완료</span>' : '<span class="pill wait">지급 준비 중</span>') + '</div>' +
+  /* 결과 화면 조각들: 내 탈락 / 내 우승 / 최종 우승자 요약 / 게임 기록 */
+  function prizePill(g, prefix) {
+    var p = prefix || "";
+    return g.prize_paid
+      ? '<span class="pill alive">' + p + '지급 완료</span>'
+      : '<span class="pill wait">' + p + '지급 대기</span>';
+  }
+
+  // 내 탈락 카드 — 종료 화면 맨 위, 가장 크고 선명하게
+  function myOutCard(me) {
+    return '<section class="result-hero out" id="myResultCard">' +
+      '<div class="flag">🔴 내 결과</div>' +
+      '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
+      '<div class="state">탈락했습니다</div>' +
+      '<p class="msg">아쉽게도 이번 게임에서 탈락했습니다.<br>끝까지 살아남지 못해 상금은 우승자에게 돌아갑니다.</p>' +
+      '<div class="stamp"><div class="k">탈락 시각</div><div class="v">' + esc(kst(me.eliminated_at)) + '</div></div>' +
+      '</section>';
+  }
+
+  // 내 우승 카드 — 종료 화면 맨 위 + 바로 아래 상금 계좌 입력 폼
+  function myWinCard(st) {
+    var me = st.me;
+    return '<section class="result-hero win" id="myResultCard">' +
+      '<div class="flag">🏆 내 결과</div>' +
+      '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
+      '<div class="state">최종 우승</div>' +
+      '<p class="msg">축하합니다! 끝까지 살아남아 마지막 한 명이 되었습니다.<br>상금 5,000원의 주인공입니다.</p>' +
+      '<div style="margin-top:12px">' + prizePill(st.game, "상금 ") + '</div>' +
+      '</section>';
+  }
+
+  // 최종 우승자 요약 — 컴팩트 한 줄 카드 (탈락자·미참가 화면에서 내 우승으로 오해하지 않도록 작게)
+  function winnerSummary(g) {
+    return '<section class="winner-box" id="winnerSummary">' +
+      '<div class="ico" aria-hidden="true">🏆</div>' +
+      '<div style="min-width:0">' +
+      '<div class="k">최종 우승자</div>' +
+      '<div class="n"><span class="at">@</span>' + esc(g.winner_username || "-") + '</div>' +
       '</div>' +
-      '<div class="divider"></div>' +
-      '<div class="stats">' +
+      '<div class="r"><div class="pr">상금 5,000원</div><div class="st">' + prizePill(g) + '</div></div>' +
+      '</section>';
+  }
+
+  function finishedStatsCard(st) {
+    var g = st.game;
+    return '<section class="card"><div class="kicker">게임 기록</div><div class="stats">' +
       '<div class="stat"><div class="k">최종 참가자</div><div class="v">' + st.stats.total + '<small>명</small></div></div>' +
       '<div class="stat"><div class="k">총 탈락자</div><div class="v">' + st.stats.eliminated + '<small>명</small></div></div>' +
-      '<div class="stat" style="grid-column:1/-1"><div class="k">게임 시작</div><div class="v" style="font-size:13.5px;font-weight:700;margin-top:4px">' + esc(kst(g.started_at)) + '</div></div>' +
-      '<div class="stat" style="grid-column:1/-1"><div class="k">게임 종료</div><div class="v" style="font-size:13.5px;font-weight:700;margin-top:4px">' + esc(kst(g.ended_at)) + '</div></div>' +
-      '</div></section>' +
-      (st.me ? meInfoCard(st.me) : "") +
-      claimCard(st) +
+      '</div>' +
+      '<div class="meta" style="margin-top:12px"><div class="k">게임 시작</div><div class="v">' + esc(kst(g.started_at)) + '</div></div>' +
+      '<div class="meta"><div class="k">게임 종료</div><div class="v">' + esc(kst(g.ended_at)) + '</div></div>' +
+      '</section>';
+  }
+
+  function viewFinished(st) {
+    var g = st.game;
+    var me = st.me;
+    var amWinner = !!(me && (me.is_winner || me.status === "winner"));
+    var amOut = !!(me && me.status === "eliminated");
+
+    var head = (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "");
+
+    var top = "";
+    if (amOut) {
+      top = myOutCard(me) + winnerSummary(g);
+    } else if (amWinner) {
+      top = myWinCard(st) + claimCard(st);
+    } else {
+      top = '<section class="card" style="padding:15px 16px">' +
+        '<div class="kicker" style="margin:0">LAST ONE 게임 종료</div>' +
+        '<p class="note" style="margin:5px 0 0">이번 게임이 끝났습니다. ' + (me ? '참가 상태를 확인해 주세요.' : '참가하지 않은 상태로 결과만 보고 있습니다.') + '</p>' +
+        '</section>' + winnerSummary(g);
+    }
+
+    return head + top +
+      finishedStatsCard(st) +
+      (me ? meInfoCard(me) : "") +
       eventsCard(st) +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
