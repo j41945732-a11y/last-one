@@ -601,6 +601,10 @@
       '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:#fff">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
       '<div class="divider"></div>' +
       '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
+      '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
+      '<p class="note" style="margin:4px 0 0">' + (st.game && st.game.prize_mode === "split"
+        ? '1·2등 나누기 · ' + esc((st.game && st.game.prize_split_note) || "1등 70% · 2등 30%")
+        : '1등 독식 · 우승자 전액') + '</p>' +
       '</section>' +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
