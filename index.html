@@ -263,6 +263,97 @@
   .cd.urgent .cd-time{color:#ff3b4d; animation:urgentPulse 1s ease-in-out infinite}
   @keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.25}}
   @keyframes urgentPulse{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.72; transform:scale(1.025)}}
+  /* ==== 2026-12-02d(bundle B): 🎨 테마 · 🔮 운세 · 🤝 초대 ==== */
+  /* 🎨 시즌·테마: data-theme 이 없으면(기본) 지금 디자인 그대로다. */
+  html[data-theme="christmas"]{
+    --bg:#06130c; --panel:#0c1c13; --panel2:#12261a; --line:#1e3a29; --line2:#2d5139;
+    --fg:#f2fbf5; --muted:#a3b9ab; --muted2:#78907f;
+    --red:#e63b45; --red-dark:#b21f2b; --green:#3ecf8e; --amber:#f2c14e;
+  }
+  html[data-theme="christmas"] body{
+    background:
+      radial-gradient(85% 48% at 50% -10%, rgba(62,207,142,.18), rgba(62,207,142,0) 62%),
+      radial-gradient(60% 34% at 92% 4%, rgba(230,59,69,.14), rgba(230,59,69,0) 66%),
+      var(--bg);
+  }
+  html[data-theme="christmas"] .brand .dot{background:var(--green); box-shadow:0 0 0 4px rgba(62,207,142,.16), 0 0 10px rgba(62,207,142,.75)}
+  html[data-theme="christmas"] .kicker{color:#8fe0b5}
+  html[data-theme="christmas"] .card{background:linear-gradient(180deg,rgba(18,38,26,.92),rgba(12,28,19,.96)); border-color:var(--line)}
+  html[data-theme="christmas"] .madeby{background:linear-gradient(135deg,rgba(62,207,142,.18),rgba(230,59,69,.10) 60%,rgba(255,255,255,.03)); border-color:rgba(62,207,142,.42)}
+  html[data-theme="christmas"] .madeby .mdot{background:var(--green); box-shadow:0 0 0 3px rgba(62,207,142,.14), 0 0 8px rgba(62,207,142,.8)}
+  html[data-theme="christmas"] .madeby .t{color:#9fe8bd}
+  html[data-theme="christmas"] .btn{background:linear-gradient(135deg,#e63b45,#c4202f 70%,#a81a28); box-shadow:0 0 0 1px rgba(62,207,142,.28), 0 10px 24px rgba(230,59,69,.20)}
+  html[data-theme="christmas"] .btn.ghost{background:rgba(62,207,142,.06); border-color:var(--line2)}
+  html[data-theme="christmas"] .notice{background:linear-gradient(135deg,rgba(62,207,142,.20),rgba(230,59,69,.10) 70%,rgba(255,255,255,.02)); border-color:rgba(62,207,142,.46)}
+  html[data-theme="christmas"] .notice .nk{color:#9fe8bd}
+  html[data-theme="christmas"] .rules li:before{background:rgba(62,207,142,.14); border-color:rgba(62,207,142,.5); color:#9fe8bd}
+  html[data-theme="christmas"] .agree.on{border-color:rgba(62,207,142,.55); background:rgba(62,207,142,.07)}
+  html[data-theme="christmas"] .odds{border-color:rgba(62,207,142,.45); background:radial-gradient(120% 90% at 50% 0%, rgba(62,207,142,.20), rgba(62,207,142,0) 68%), linear-gradient(180deg,#0d1f16,#0c1c13)}
+  html[data-theme="christmas"] .odds-num .u,html[data-theme="christmas"] .odds-cap{color:#9fe8bd}
+  html[data-theme="christmas"] .cd{border-color:rgba(230,59,69,.38); background:linear-gradient(180deg,#121b15,#0c1a11)}
+  html[data-theme="christmas"] .cd-flag,html[data-theme="christmas"] .cd-top .kicker{color:#9fe8bd}
+  html[data-theme="christmas"] .fortune{border-color:rgba(62,207,142,.45); background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(230,59,69,.07) 70%,rgba(255,255,255,.02))}
+  html[data-theme="christmas"] .fortune .fk{color:#9fe8bd}
+  html[data-theme="christmas"] .sharecard .kicker{color:#9fe8bd}
+  html[data-theme="neon"]{
+    --bg:#05060f; --panel:#0a0c1a; --panel2:#10132a; --line:#1c2144; --line2:#2b3166;
+    --fg:#f1f6ff; --muted:#9aa7d8; --muted2:#6c78ad;
+    --red:#00e5ff; --red-dark:#00a6c4; --green:#7cff5c; --amber:#ff5cf0;
+  }
+  html[data-theme="neon"] body{
+    background:
+      radial-gradient(80% 46% at 50% -8%, rgba(124,92,255,.26), rgba(124,92,255,0) 62%),
+      radial-gradient(60% 36% at 96% 6%, rgba(255,92,240,.18), rgba(255,92,240,0) 64%),
+      var(--bg);
+  }
+  html[data-theme="neon"] .brand{color:#eafcff; text-shadow:0 0 14px rgba(0,229,255,.45)}
+  html[data-theme="neon"] .brand .dot{background:var(--red); box-shadow:0 0 0 4px rgba(0,229,255,.18), 0 0 12px rgba(0,229,255,.9)}
+  html[data-theme="neon"] .kicker{color:#7df9ff}
+  html[data-theme="neon"] .card{background:linear-gradient(180deg,rgba(16,19,42,.90),rgba(10,12,26,.96)); border-color:var(--line)}
+  html[data-theme="neon"] .madeby{background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(255,92,240,.12) 62%,rgba(124,92,255,.10)); border-color:rgba(0,229,255,.45); box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(0,229,255,.16)}
+  html[data-theme="neon"] .madeby .mdot{background:#ff5cf0; box-shadow:0 0 0 3px rgba(255,92,240,.16),0 0 10px rgba(255,92,240,.9)}
+  html[data-theme="neon"] .madeby .t{color:#9df7ff}
+  html[data-theme="neon"] .btn{background:linear-gradient(135deg,#00e5ff,#6f7bff 55%,#ff5cf0); color:#050512; font-weight:900; box-shadow:0 10px 26px rgba(0,229,255,.20)}
+  html[data-theme="neon"] .btn.ghost{background:rgba(0,229,255,.06); border-color:rgba(0,229,255,.35); color:#dffbff}
+  html[data-theme="neon"] .notice{border-color:rgba(255,92,240,.55); background:linear-gradient(135deg,rgba(255,92,240,.18),rgba(0,229,255,.10) 60%,rgba(255,255,255,.02)); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px rgba(255,92,240,.14)}
+  html[data-theme="neon"] .notice .nk{color:#ff9df3}
+  html[data-theme="neon"] .rules li:before{background:rgba(0,229,255,.14); border-color:rgba(0,229,255,.5); color:#9df7ff}
+  html[data-theme="neon"] .agree.on{border-color:rgba(0,229,255,.55); background:rgba(0,229,255,.07)}
+  html[data-theme="neon"] .stats .stat,html[data-theme="neon"] .agree{background:rgba(16,19,42,.72)}
+  html[data-theme="neon"] .odds{border-color:rgba(0,229,255,.45); background:radial-gradient(120% 90% at 50% 0%, rgba(124,92,255,.26), rgba(124,92,255,0) 68%), linear-gradient(180deg,#0d1024,#0a0c1a)}
+  html[data-theme="neon"] .odds-num .u,html[data-theme="neon"] .odds-cap{color:#9df7ff}
+  html[data-theme="neon"] .bar i{background:linear-gradient(90deg,#00e5ff,#7cff5c)}
+  html[data-theme="neon"] .cd{border-color:rgba(0,229,255,.35); background:linear-gradient(180deg,#0c0f22,#0a0c1a)}
+  html[data-theme="neon"] .cd-flag,html[data-theme="neon"] .cd-top .kicker{color:#9df7ff}
+  html[data-theme="neon"] .cd.urgent{border-color:rgba(255,92,240,.85); box-shadow:0 0 0 1px rgba(255,92,240,.25),0 0 30px rgba(255,92,240,.25)}
+  html[data-theme="neon"] .cd.urgent .cd-time{color:#ff5cf0}
+  html[data-theme="neon"] .fortune{border-color:rgba(0,229,255,.45); background:linear-gradient(135deg,rgba(0,229,255,.12),rgba(255,92,240,.08) 70%,rgba(255,255,255,.02))}
+  html[data-theme="neon"] .fortune .fk{color:#9df7ff}
+  html[data-theme="neon"] .invite{background:rgba(16,19,42,.78); border-color:var(--line2)}
+  html[data-theme="neon"] .invite .invbar i{background:linear-gradient(90deg,#00e5ff,#ff5cf0)}
+  html[data-theme="neon"] .sharecard .kicker{color:#9df7ff}
+  /* 🔮 오늘의 생존 운세 */
+  .fortune{margin-top:12px; padding:12px 14px; border-radius:13px; border:1px solid rgba(255,45,63,.32);
+    background:linear-gradient(135deg,rgba(255,45,63,.12),rgba(255,255,255,.02) 70%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .fortune .fk{font-size:10px; letter-spacing:.16em; font-weight:800; color:#ff8b96}
+  .fortune .ft{font-size:14.5px; font-weight:800; color:#fff; letter-spacing:-.01em; margin-top:5px; line-height:1.45; word-break:keep-all}
+  /* 🤝 내가 초대한 친구 */
+  .invite{margin-top:12px; padding:12px 14px; border-radius:13px; border:1px solid var(--line2); background:var(--panel2)}
+  .invite .irow{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .invite .ik{font-size:12.5px; font-weight:700; color:#d5d5dd}
+  .invite .iv{font-size:15px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums}
+  .invite .invbar{margin-top:9px; height:7px; border-radius:99px; background:#0b0b0e; border:1px solid var(--line2); overflow:hidden}
+  .invite .invbar i{display:block; height:100%; background:linear-gradient(90deg,#ff2d3f,#ff7b88)}
+  .invite .inote{font-size:11.5px; color:var(--muted2); margin-top:7px; line-height:1.55; word-break:keep-all}
+  .invite .inote b{color:#ff8b96}
+  .invite.done{border-color:rgba(47,191,113,.4); background:rgba(47,191,113,.07)}
+  .invite.done .inote b{color:#7ee2a6}
+  .invite.done .invbar i{background:linear-gradient(90deg,#2fbf71,#8fe07f)}
+  .sharelink{margin-top:10px; padding:10px 12px; border-radius:10px; background:#0b0b0e; border:1px dashed var(--line2);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; color:#cfcfd8; word-break:break-all}
+  .refnote{display:flex; gap:9px; align-items:flex-start; margin:0 0 12px; padding:11px 13px; border-radius:12px;
+    background:rgba(86,156,255,.09); border:1px solid rgba(86,156,255,.35); font-size:12.5px; color:#c9dcff; font-weight:600; line-height:1.5}
   @media (prefers-reduced-motion: reduce){ .cd-flag:before, .cd.urgent .cd-time{animation:none} }
   @media (max-width:360px){ .count{font-size:30px} }
 </style>
@@ -317,7 +408,10 @@
     claimError: "",
     claimDone: false,
     claimDraft: { real_name: "", bank_name: "", account_number: "" },
-    loadError: false
+    loadError: false,
+    // 🎨 관리자가 고른 테마(기본은 지금 디자인) · 🤝 초대 링크로 들어온 코드
+    theme: "default",
+    ref: ""
   };
 
   /* ---------- storage: localStorage + cookie ---------- */
@@ -420,10 +514,98 @@
           S.notice = "저장된 참가 정보를 찾을 수 없습니다. 다시 참가하거나 복구 코드로 불러와 주세요.";
         }
         S.state = j;
+        applyTheme(j.game && j.game.theme);
         applyNotice(j);
         applyPrize(j);
         return j;
       });
+  }
+
+  /* ---------- 🎨 시즌 · 테마 ---------- */
+  // 관리자가 고른 테마를 화면 전체에 적용한다. 'default' 면 지금 디자인 그대로(속성 없음).
+  function applyTheme(theme) {
+    var t = theme === "christmas" || theme === "neon" ? theme : "default";
+    if (S.theme === t) return;
+    S.theme = t;
+    var el = document.documentElement;
+    if (t === "default") el.removeAttribute("data-theme");
+    else el.setAttribute("data-theme", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "christmas" ? "#06130c" : (t === "neon" ? "#05060f" : "#08080a"));
+  }
+
+  /* ---------- 🔮 오늘의 생존 운세 ---------- */
+  // 서버(game_fortune_pool)와 같은 24종. 서버가 배정한 값이 없는 기존 참가자는
+  // 아이디 해시로 고정 선택해서, 폰을 바꾸거나 복구코드로 다시 들어와도 같은 문구가 보인다.
+  var FORTUNES = [
+    "오늘 끝까지 갈 관상 (생존운 94%)",
+    "중간에 룰렛만 조심하면 1등각 (생존운 88%)",
+    "초반엔 조용히, 후반엔 화려하게 (생존운 91%)",
+    "탈락 추첨기가 오늘은 그대를 피해갑니다 (생존운 86%)",
+    "방패 하나만 있으면 우승까지 무난 (생존운 83%)",
+    "3라운드 고비만 넘기면 결승이 보입니다 (생존운 79%)",
+    "운세 최상. 다만 자만은 금물 (생존운 97%)",
+    "친구 초대하면 운이 두 배로 트입니다 (생존운 81%)",
+    "오늘은 뽑기 운이 강합니다 (생존운 90%)",
+    "느긋하게 기다리면 살아남습니다 (생존운 85%)",
+    "탈락 위기 한 번, 방패로 무사히 (생존운 76%)",
+    "마지막 한 명은 그대의 자리 (생존운 93%)",
+    "오늘의 키워드는 인내 (생존운 84%)",
+    "숨만 쉬어도 살아남는 날 (생존운 89%)",
+    "룰렛은 피하고 복구코드는 챙기세요 (생존운 72%)",
+    "초반 탈락 위험 있으나 막판 역전 (생존운 68%)",
+    "2등도 상금입니다. 나쁘지 않아요 (생존운 80%)",
+    "오늘 생존운 상승세, 놓치지 마세요 (생존운 92%)",
+    "탈락 발표 직전엔 심장 조심 (생존운 87%)",
+    "끝까지 살아남는 사람은 따로 있습니다 (생존운 95%)",
+    "친구 3명만 부르면 방패가 따라옵니다 (생존운 82%)",
+    "오늘은 재수가 아니라 실력으로 (생존운 77%)",
+    "새벽 감성으로 보면 우승 확정 (생존운 99%)",
+    "지금 이 순간 생존운 최고조 (생존운 96%)"
+  ];
+  function fortuneOf(me) {
+    if (!me) return "";
+    var v = me.fortune_text ? String(me.fortune_text) : "";
+    if (v) return v;
+    var s = String(me.username || "");
+    var h = 7;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003;
+    return FORTUNES[h % FORTUNES.length];
+  }
+  function fortuneBlock(me) {
+    var text = fortuneOf(me);
+    if (!text) return "";
+    return '<div class="fortune"><div class="fk">🔮 오늘의 생존 운세</div><div class="ft">' + esc(text) + '</div></div>';
+  }
+
+  /* ---------- 🤝 내가 초대한 친구 ---------- */
+  function inviteBlock(me, game) {
+    if (!me || !me.invite_code) return "";
+    if (game && game.status !== "recruiting") return "";
+    var n = Number(me.invited_count || 0);
+    var done = !!me.invite_shield_granted || n >= 3;
+    var pct = Math.min(100, Math.round((Math.min(n, 3) / 3) * 100));
+    return '<div class="invite' + (done ? " done" : "") + '">' +
+      '<div class="irow"><span class="ik">🤝 내가 초대한 친구</span><span class="iv">' + n + '명</span></div>' +
+      '<div class="invbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="inote">' + (done
+        ? '<b>🛡️ 초대 보너스 방패 지급 완료!</b> 게임이 시작되면 이 방패가 탈락 1회를 막아 줍니다.'
+        : '3명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/3)') + '</div>' +
+      '</div>';
+  }
+
+  // 내 초대 링크: 참가자마다 고정 코드(?ref=)를 붙인다. 아직 참가 전(관전)이면 기본 주소.
+  function myLink() {
+    var code = (S.state && S.state.me && S.state.me.invite_code) || "";
+    return code ? SHARE_URL + "?ref=" + encodeURIComponent(code) : SHARE_URL;
+  }
+
+  // 주소창의 ?ref=초대코드를 읽어 둔다(참가 요청에 실어 보낸다).
+  function readRef() {
+    try {
+      var m = (location.search || "").match(/[?&]ref=([^&]+)/);
+      return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 16) : "";
+    } catch (e) { return ""; }
   }
 
   // 관리자 한 줄 공지: game.notice_text 가 있을 때만 제목 아래 배너로 보여 준다.
@@ -476,6 +658,7 @@
     }
     return '<section class="card"><div class="kicker">내 상태</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
+      fortuneBlock(me) + inviteBlock(me, game) +
       extra + myCodeDetails(me) + '</section>';
   }
 
@@ -483,7 +666,7 @@
     if (!me) return "";
     return '<section class="card"><div class="kicker">내 참가 정보</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + statusPill(me.status) + '</div>' +
-      myCodeDetails(me) + '</section>';
+      fortuneBlock(me) + myCodeDetails(me) + '</section>';
   }
 
   // 항상 보이는 '내 복구 코드 상세보기' (접고 펼 수 있음)
@@ -555,6 +738,7 @@
       ? '선착순 ' + cap.max + '명이 모두 찼습니다. 참가가 마감되었습니다.'
       : (cap.max != null ? '선착순 ' + cap.max + '명 마감 · ' + cap.left + '자리 남았습니다. 체크하고 아이디·전화번호를 입력하면 참가할 수 있습니다.' : '체크하고 아이디·전화번호를 모두 입력하면 참가할 수 있습니다.');
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      refNote() +
       '<section class="card">' +
       '<div class="kicker">참가자 모집 중</div>' +
       '<div class="h">LAST ONE에 참가하기</div>' +
@@ -589,6 +773,12 @@
       shareButtons() +
       '</section>' +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  // 친구 초대 링크(?ref=)로 들어온 사람에게만 보이는 안내
+  function refNote() {
+    if (!S.ref || (S.state && S.state.me)) return "";
+    return '<div class="refnote"><span aria-hidden="true">🤝</span><div>친구의 초대 링크로 접속했습니다. 아래에서 참가하면 초대한 친구의 카운트가 올라가고, 3명이 모이면 그 친구가 생존 방패를 받습니다.</div></div>';
   }
 
   function viewWaiting(st) {
@@ -935,14 +1125,16 @@
   }
 
   function copyShareLink() {
+    var link = myLink();
+    var mine = link !== SHARE_URL;
     var done = function () {
-      showToast("복사 완료! 친구에게 붙여넣기 하세요.");
+      showToast(mine ? "복사 완료! 내 초대 링크를 친구에게 보내세요." : "복사 완료! 친구에게 붙여넣기 하세요.");
       var m = document.getElementById("shareMsg");
-      if (m) m.textContent = "복사 완료! " + SHARE_URL;
+      if (m) m.textContent = "복사 완료! " + link;
     };
     var fallback = function () {
       var ta = document.createElement("textarea");
-      ta.value = SHARE_URL;
+      ta.value = link;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
       document.body.appendChild(ta);
@@ -951,15 +1143,16 @@
       document.body.removeChild(ta);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(SHARE_URL).then(done, fallback);
+      navigator.clipboard.writeText(link).then(done, fallback);
     } else fallback();
   }
 
   function shareGame() {
-    // 시스템 공유 시트를 못 쓰는 브레이우저에서는 링크 복사로 대신한다.
+    // 시스템 공유 시트를 못 쓰는 브라우저에서는 링크 복사로 대신한다.
+    var link = myLink();
     if (!navigator.share) { copyShareLink(); return; }
     try {
-      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL }).catch(function (err) {
+      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: link }).catch(function (err) {
         if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
         copyShareLink();
       });
@@ -975,9 +1168,14 @@
   }
 
   function shareCard() {
+    var link = myLink();
+    var mine = link !== SHARE_URL;
     return '<section class="card sharecard"><div class="kicker">친구 초대</div>' +
-      '<div class="h">친구에게 게임 링크 보내기</div>' +
-      '<p class="sub" style="margin-top:6px">친구가 많을수록 게임이 더 재밌어요. 링크를 받은 친구는 바로 참가할 수 있습니다.</p>' +
+      '<div class="h">' + (mine ? '내 초대 링크로 친구 부르기' : '친구에게 게임 링크 보내기') + '</div>' +
+      '<p class="sub" style="margin-top:6px">' + (mine
+        ? '이 링크로 참가한 친구가 내 초대 카운트에 쌓입니다. 3명을 채우면 생존 방패를 자동으로 받습니다.'
+        : '친구가 많을수록 게임이 더 재밌어요. 링크를 받은 친구는 바로 참가할 수 있습니다.') + '</p>' +
+      '<div class="sharelink" id="myShareLink">' + esc(link) + '</div>' +
       shareButtons() + '</section>';
   }
 
@@ -1098,7 +1296,7 @@
     }
     S.pending = true;
     if (btn) { btn.disabled = true; btn.textContent = "참가 처리 중…"; }
-    api("join", { username: v, phone: p }).then(function (j) {
+    api("join", { username: v, phone: p, ref: S.ref || "" }).then(function (j) {
       S.pending = false;
       if (j && j.ok) {
         saveToken(j.participant_token);
@@ -1166,6 +1364,7 @@
   function boot() {
     S.token = getToken();
     S.echoCode = "";
+    S.ref = readRef();
     var topShare = document.getElementById("shareTop");
     if (topShare) topShare.addEventListener("click", shareGame);
     refresh();
