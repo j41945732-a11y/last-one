@@ -581,16 +581,21 @@
   /* ---------- 🤝 내가 초대한 친구 ---------- */
   function inviteBlock(me, game) {
     if (!me || !me.invite_code) return "";
-    if (game && game.status !== "recruiting") return "";
     var n = Number(me.invited_count || 0);
     var done = !!me.invite_shield_granted || n >= 3;
+    var recruiting = !game || game.status === "recruiting";
     var pct = Math.min(100, Math.round((Math.min(n, 3) / 3) * 100));
+    var note = done
+      ? '<b>🛡️ 초대 보너스 방패 지급 완료!</b> ' + (recruiting
+        ? '게임이 시작되면 이 방패가 탈락 1회를 막아 줍니다.'
+        : '이번 판에서 이 방패가 탈락 1회를 막아 줍니다.')
+      : (recruiting
+        ? '3명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/3)'
+        : '게임이 시작되어 새 초대는 집계되지 않습니다. (' + n + '/3)');
     return '<div class="invite' + (done ? " done" : "") + '">' +
       '<div class="irow"><span class="ik">🤝 내가 초대한 친구</span><span class="iv">' + n + '명</span></div>' +
       '<div class="invbar"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="inote">' + (done
-        ? '<b>🛡️ 초대 보너스 방패 지급 완료!</b> 게임이 시작되면 이 방패가 탈락 1회를 막아 줍니다.'
-        : '3명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/3)') + '</div>' +
+      '<div class="inote">' + note + '</div>' +
       '</div>';
   }
 
