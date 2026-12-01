@@ -118,6 +118,10 @@
   details.rec summary::-webkit-details-marker{display:none}
   details.rec summary:before{content:"› "; color:var(--red); font-weight:800}
   footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7; word-break:keep-all}
+  /* 새 빌드 안내(브라우저·GitHub Pages 캐시로 예전 화면이 남아 있을 때) + 빌드 표기 */
+  .verbar{position:fixed; left:12px; right:12px; bottom:12px; z-index:60; display:flex; align-items:center; gap:10px; justify-content:space-between; padding:11px 13px; border-radius:13px; background:#1b1b21; border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 30px rgba(0,0,0,.55); font-size:12.5px; font-weight:700; color:#fff}
+  .verbar button{min-height:36px; padding:0 13px; border-radius:10px; border:0; background:var(--red); color:#fff; font-size:12.5px; font-weight:800}
+  .buildtag{margin-top:8px; font-size:10px; color:#5f5f6a; letter-spacing:.02em}
   .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   /* ---- 참가 화면: 게임 진행 방식 4줄 안내 + 필수 확인 체크 ---- */
@@ -400,6 +404,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-02f</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -411,6 +416,8 @@
   var SHARE_URL = "https://j41945732-a11y.github.io/last-one/";
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
+  // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
+  var BUILD = "2026-12-02f";
 
   var S = {
     state: null,
@@ -436,7 +443,12 @@
     theme: "default",
     ref: "",
     // 👀 방문 기록을 이미 보냈는지(최초 로드 1회만)
-    visitSent: false
+    visitSent: false,
+    // 👀 방문 표시용: 사이트 전체 방문 수 · 내 방문 수
+    visits: { total: null, mine: null },
+    // 이번 페이지 로드에 토큰이 있었는지 / 이번 로드의 방문이 내 계정으로 기록됐는지
+    bootHadToken: false,
+    ownVisitDone: false
   };
 
   /* ---------- storage: localStorage + cookie ---------- */
@@ -536,12 +548,17 @@
           // stored token is no longer valid (reset / removed participant)
           clearToken();
           S.token = null;
+          // 토큰이 무효였으므로 이번 로드의 방문은 아직 내 계정에 기록되지 않았다.
+          // (복구 코드로 불러오면 그때 본인 방문으로 한 번 더 잡아 준다)
+          S.bootHadToken = false;
+          S.ownVisitDone = false;
           S.notice = "저장된 참가 정보를 찾을 수 없습니다. 다시 참가하거나 복구 코드로 불러와 주세요.";
         }
         S.state = j;
         applyTheme(j.game && j.game.theme);
         applyNotice(j);
         applyPrize(j);
+        maybeAttributeVisit(j);
         return j;
       });
   }
@@ -627,7 +644,7 @@
     "오늘 생존운 상승세, 놓치지 마세요 (생존운 92%)",
     "탈락 발표 직전엔 심장 조심 (생존운 87%)",
     "끝까지 살아남는 사람은 따로 있습니다 (생존운 95%)",
-    "친구 3명만 부르면 방패가 따라옵니다 (생존운 82%)",
+    "친구 2명만 부르면 방패가 따라옵니다 (생존운 82%)",
     "오늘은 재수가 아니라 실력으로 (생존운 77%)",
     "새벽 감성으로 보면 우승 확정 (생존운 99%)",
     "지금 이 순간 생존운 최고조 (생존운 96%)"
@@ -651,16 +668,16 @@
   function inviteBlock(me, game) {
     if (!me || !me.invite_code) return "";
     var n = Number(me.invited_count || 0);
-    var done = !!me.invite_shield_granted || n >= 3;
+    var done = !!me.invite_shield_granted || n >= 2;
     var recruiting = !game || game.status === "recruiting";
-    var pct = Math.min(100, Math.round((Math.min(n, 3) / 3) * 100));
+    var pct = Math.min(100, Math.round((Math.min(n, 2) / 2) * 100));
     var note = done
       ? '<b>🛡️ 초대 보너스 방패 지급 완료!</b> ' + (recruiting
         ? '게임이 시작되면 이 방패가 탈락 1회를 막아 줍니다.'
         : '이번 판에서 이 방패가 탈락 1회를 막아 줍니다.')
       : (recruiting
-        ? '3명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/3)'
-        : '게임이 시작되어 새 초대는 집계되지 않습니다. (' + n + '/3)');
+        ? '2명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/2)'
+        : '게임이 시작되어 새 초대는 집계되지 않습니다. (' + n + '/2)');
     return '<div class="invite' + (done ? " done" : "") + '">' +
       '<div class="irow"><span class="ik">🤝 내가 초대한 친구</span><span class="iv">' + n + '명</span></div>' +
       '<div class="invbar"><i style="width:' + pct + '%"></i></div>' +
@@ -732,7 +749,7 @@
     }
     return '<section class="card"><div class="kicker">내 상태</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
-      fortuneBlock(me) + inviteBlock(me, game) +
+      fortuneBlock(me) + inviteBlock(me, game) + visitMeLine(me, S.state) +
       extra + myCodeDetails(me) + '</section>';
   }
 
@@ -740,7 +757,7 @@
     if (!me) return "";
     return '<section class="card"><div class="kicker">내 참가 정보</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + statusPill(me.status) + '</div>' +
-      fortuneBlock(me) + myCodeDetails(me) + '</section>';
+      fortuneBlock(me) + visitMeLine(me, S.state) + myCodeDetails(me) + '</section>';
   }
 
   // 항상 보이는 '내 복구 코드 상세보기' (접고 펼 수 있음)
@@ -843,6 +860,7 @@
               ? '<p class="note" style="margin:8px 0 0;color:#ffb3ba">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
               : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:#ff8b96">마감 임박!</strong>' : '') + '</p>') +
           '</div>') +
+      visitRow(st) +
       '<div class="divider"></div>' +
       '<p class="note" style="margin:0 0 2px">친구에게 링크를 보내 함께 참가해 보세요.</p>' +
       shareButtons() +
@@ -853,7 +871,7 @@
   // 친구 초대 링크(?ref=)로 들어온 사람에게만 보이는 안내
   function refNote() {
     if (!S.ref || (S.state && S.state.me)) return "";
-    return '<div class="refnote"><span aria-hidden="true">🤝</span><div>친구의 초대 링크로 접속했습니다. 아래에서 참가하면 초대한 친구의 카운트가 올라가고, 3명이 모이면 그 친구가 생존 방패를 받습니다.</div></div>';
+    return '<div class="refnote"><span aria-hidden="true">🤝</span><div>친구의 초대 링크로 접속했습니다. 아래에서 참가하면 초대한 친구의 카운트가 올라가고, 2명이 모이면 그 친구가 생존 방패를 받습니다.</div></div>';
   }
 
   function viewWaiting(st) {
@@ -868,6 +886,7 @@
       '<div class="divider"></div>' +
       '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
+      visitRow(st) +
       '<p class="note" style="margin:4px 0 0">' + (st.game && st.game.prize_mode === "split"
         ? '1·2등 나누기 · ' + esc((st.game && st.game.prize_split_note) || "1등 70% · 2등 30%")
         : '1등 독식 · 우승자 전액') + '</p>' +
@@ -1249,7 +1268,7 @@
     return '<section class="card sharecard"><div class="kicker">친구 초대</div>' +
       '<div class="h">' + (mine ? '내 초대 링크로 친구 부르기' : '친구에게 게임 링크 보내기') + '</div>' +
       '<p class="sub" style="margin-top:6px">' + (mine
-        ? '이 링크로 참가한 친구가 내 초대 카운트에 쌓입니다. 3명을 채우면 생존 방패를 자동으로 받습니다.'
+        ? '이 링크로 참가한 친구가 내 초대 카운트에 쌓입니다. 2명을 채우면 생존 방패를 자동으로 받습니다.'
         : '친구가 많을수록 게임이 더 재밌어요. 링크를 받은 친구는 바로 참가할 수 있습니다.') + '</p>' +
       '<div class="sharelink" id="myShareLink">' + esc(link) + '</div>' +
       shareButtons() + '</section>';
@@ -1382,6 +1401,8 @@
         S.phoneValue = "";
         S.agree = false;
         S.notice = "";
+        // game_join 이 새 참가자를 visit_count=1 로 시작하므로 이번 로드의 방문은 이미 기록됐다.
+        S.ownVisitDone = true;
         return refresh();
       }
       S.joinError = (j && j.message) || "참가에 실패했습니다. 잠시 후 다시 시도해 주세요.";
@@ -1407,6 +1428,10 @@
         S.recoveryValue = "";
         S.recoveryMsg = { type: "", text: "" };
         S.notice = "";
+        // 방금 페이지를 열 때는 토큰이 없어 '전체 방문'만 올라갔다.
+        // 복구로 본인을 찾았으니 이번 로드를 내 방문으로만 기록한다(전체 방문 중복 없음).
+        S.bootHadToken = false;
+        S.ownVisitDone = false;
         return refresh();
       }
       S.recoveryOpen = true;
@@ -1436,6 +1461,35 @@
     }).catch(function () { S.claimError = "네트워크 오류가 발생했습니다."; render(); });
   }
 
+  /* ---------- 👀 방문(접속) 표시 ---------- */
+  function visitTotal(st) {
+    if (st && st.visits && typeof st.visits.total === "number") return st.visits.total;
+    return S.visits.total;
+  }
+  function visitMine(me) {
+    if (me && typeof me.visit_count === "number") return me.visit_count;
+    return S.visits.mine;
+  }
+  // 모집 화면 카드의 한 줄: 사이트 전체 방문 수(+내 방문 수)
+  function visitRow(st) {
+    var total = visitTotal(st);
+    if (total == null) return "";
+    var mine = visitMine(st && st.me);
+    return '<div class="row between" style="margin-top:10px"><span class="note">👀 사이트 방문</span>' +
+      '<span style="font-weight:800;font-size:14px">' + total + '회' +
+      (mine != null ? ' <span style="color:var(--muted2);font-weight:600">· 내 방문 ' + mine + '회</span>' : '') +
+      '</span></div>';
+  }
+  // 내 상태 카드의 작은 줄: 내 방문 수 + 전체 방문 수
+  function visitMeLine(me, st) {
+    if (!me) return "";
+    var mine = visitMine(me);
+    if (mine == null) return "";
+    var total = visitTotal(st);
+    return '<div class="note" style="margin-top:8px">👀 내 방문 <b style="color:#fff">' + mine + '회</b>' +
+      (total != null ? ' · 사이트 전체 ' + total + '회' : '') + '</div>';
+  }
+
   /* ---------- boot ---------- */
   // 👀 방문(접속) 기록 — 이 페이지를 연 '최초 1회'만 보낸다.
   // 15초 자동 새로고침(poll)·화면 복귀(visibilitychange)에서는 절대 보내지 않는다.
@@ -1446,16 +1500,71 @@
     if (S.token) headers["x-participant-token"] = S.token;
     fetch(API + "?action=visit&_=" + Date.now(), { headers: headers, cache: "no-store" })
       .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        if (typeof j.total_visits === "number") S.visits.total = j.total_visits;
+        if (typeof j.my_visit_count === "number") S.visits.mine = j.my_visit_count;
+        if (j.counted_for_me) S.ownVisitDone = true;
+        if (S.state) render();
+      })
+      .catch(function () {});
+  }
+
+  // 페이지를 열 때 토큰이 없었거나(다른 기기·인앱 브라우저) 무효였는데 복구로 본인을 찾은 경우,
+  // 이번 로드의 방문을 내 계정으로 기록한다. 전체 방문은 이미 셌으므로 total=0 으로 보낸다.
+  function maybeAttributeVisit(st) {
+    if (!st || !st.me || !S.token) return;
+    if (S.bootHadToken || S.ownVisitDone) return;
+    S.ownVisitDone = true;
+    fetch(API + "?action=visit&total=0&_=" + Date.now(), {
+      headers: { "x-participant-token": S.token }, cache: "no-store"
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        if (typeof j.total_visits === "number") S.visits.total = j.total_visits;
+        if (typeof j.my_visit_count === "number") S.visits.mine = j.my_visit_count;
+        // 서버가 올린 내 방문 수를 화면에 바로 반영한다(내 상태 카드의 visit_count).
+        refresh();
+      })
+      .catch(function () {});
+  }
+
+  /* ---------- 🔄 새 빌드 안내(캐시로 예전 화면이 남아 있을 때) ---------- */
+  function showNewVersion(build) {
+    if (document.getElementById("verBar")) return;
+    var d = document.createElement("div");
+    d.id = "verBar";
+    d.className = "verbar";
+    d.innerHTML = '<span>🔄 새 버전이 나왔어요</span><button type="button" id="verReload">새로고침</button>';
+    document.body.appendChild(d);
+    var btn = document.getElementById("verReload");
+    if (btn) btn.addEventListener("click", function () {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("v", build);
+        location.replace(u.toString());
+      } catch (e) { location.reload(); }
+    });
+  }
+  function checkBuild() {
+    fetch("version.json?_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.build && j.build !== BUILD) showNewVersion(j.build); })
       .catch(function () {});
   }
 
   function boot() {
     S.token = getToken();
+    S.bootHadToken = !!S.token;
     S.echoCode = "";
     S.ref = readRef();
+    var tag = document.getElementById("buildTag");
+    if (tag) tag.textContent = BUILD;
     var topShare = document.getElementById("shareTop");
     if (topShare) topShare.addEventListener("click", shareGame);
     sendVisit();
+    checkBuild();
     refresh();
     S.poll = setInterval(function () {
       if (document.hidden || typingInApp()) return;
