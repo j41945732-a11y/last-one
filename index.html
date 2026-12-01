@@ -263,6 +263,29 @@
   .cd.urgent .cd-time{color:#ff3b4d; animation:urgentPulse 1s ease-in-out infinite}
   @keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.25}}
   @keyframes urgentPulse{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.72; transform:scale(1.025)}}
+  /* ---- 🗓️ 게임 시작 예정 일시(2026-12-02e) ---- */
+  .sched{
+    position:relative; overflow:hidden;
+    border-color:rgba(255,45,63,.52);
+    background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.20), rgba(255,45,63,0) 70%), linear-gradient(180deg,#1b1013,#111114);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 12px 28px rgba(255,45,63,.10);
+  }
+  .sched .kicker{margin:0; color:#ff8b96}
+  .sched-when{margin-top:11px; font-size:clamp(23px,7.6vw,31px); font-weight:900; letter-spacing:-.025em; line-height:1.2; color:#fff; word-break:keep-all}
+  .sched-when b{color:#ffd0d5}
+  .sched-left{margin-top:9px; display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px;
+    font-size:12.5px; font-weight:800; color:#fff; background:rgba(255,45,63,.16); border:1px solid rgba(255,45,63,.45);
+    font-variant-numeric:tabular-nums}
+  .sched-left.soon{background:rgba(255,45,63,.28); border-color:rgba(255,45,63,.75)}
+  .sched-note{margin:9px 0 0; font-size:11.5px; color:var(--muted); line-height:1.55; word-break:keep-all}
+  html[data-theme="christmas"] .sched{border-color:rgba(62,207,142,.5); background:radial-gradient(120% 90% at 50% 0%, rgba(62,207,142,.20), rgba(62,207,142,0) 70%), linear-gradient(180deg,#0d1f16,#0c1c13)}
+  html[data-theme="christmas"] .sched .kicker{color:#9fe8bd}
+  html[data-theme="christmas"] .sched-when b{color:#c8f6da}
+  html[data-theme="christmas"] .sched-left{background:rgba(62,207,142,.16); border-color:rgba(62,207,142,.48)}
+  html[data-theme="neon"] .sched{border-color:rgba(0,229,255,.5); background:radial-gradient(120% 90% at 50% 0%, rgba(124,92,255,.26), rgba(124,92,255,0) 70%), linear-gradient(180deg,#0d1024,#0a0c1a)}
+  html[data-theme="neon"] .sched .kicker{color:#9df7ff}
+  html[data-theme="neon"] .sched-when b{color:#c8f9ff}
+  html[data-theme="neon"] .sched-left{background:rgba(0,229,255,.14); border-color:rgba(0,229,255,.5)}
   /* ==== 2026-12-02d(bundle B): 🎨 테마 · 🔮 운세 · 🤝 초대 ==== */
   /* 🎨 시즌·테마: data-theme 이 없으면(기본) 지금 디자인 그대로다. */
   html[data-theme="christmas"]{
@@ -411,7 +434,9 @@
     loadError: false,
     // 🎨 관리자가 고른 테마(기본은 지금 디자인) · 🤝 초대 링크로 들어온 코드
     theme: "default",
-    ref: ""
+    ref: "",
+    // 👀 방문 기록을 이미 보냈는지(최초 로드 1회만)
+    visitSent: false
   };
 
   /* ---------- storage: localStorage + cookie ---------- */
@@ -532,6 +557,50 @@
     else el.setAttribute("data-theme", t);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "christmas" ? "#06130c" : (t === "neon" ? "#05060f" : "#08080a"));
+  }
+
+  /* ---------- 🗓️ 게임 시작 예정 일시 ---------- */
+  // 관리자가 정한 '시작 예정'(game.scheduled_start_at)을 모집 중 화면에 크게 보여 준다.
+  // null 이면 아무 것도 그리지 않는다(지금처럼 깔끔).
+  var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  function schedParts(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var f = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "numeric", day: "numeric", weekday: "short",
+      hour: "numeric", minute: "2-digit", hour12: true
+    });
+    var p = {};
+    f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    if (isNaN(h)) h = 0;
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var ampm = p.dayPeriod || (h < 12 ? "오전" : "오후");
+    // 분이 00이면 '오후 8시', 아니면 '오후 8:00'
+    var time = p.minute === "00" ? ampm + " " + h12 + "시" : ampm + " " + h12 + ":" + p.minute;
+    var wd = p.weekday ? p.weekday.replace(/^[^가-힣]*/, "") : WEEKDAYS[d.getDay()];
+    return { date: p.month + "월 " + p.day + "일 (" + wd + ")", time: time, at: d.getTime() };
+  }
+  function remainLabel(ms) {
+    if (!(ms > 0)) return { text: "⏰ 예정 시각이 지났습니다", soon: true };
+    var totalMin = Math.floor(ms / 60000);
+    if (totalMin < 1) return { text: "⏰ 곧 시작합니다", soon: true };
+    var h = Math.floor(totalMin / 60), m = totalMin % 60;
+    var left = h > 0 ? "약 " + h + "시간 " + m + "분" : "약 " + m + "분";
+    return { text: "⏳ 시작까지 " + left + " 남음", soon: totalMin <= 30 };
+  }
+  function scheduleBlock(st) {
+    var g = st && st.game ? st.game : null;
+    if (!g || g.status !== "recruiting" || !g.scheduled_start_at) return "";
+    var p = schedParts(g.scheduled_start_at);
+    if (!p) return "";
+    var r = remainLabel(p.at - nowServer());
+    return '<section class="card sched" id="schedCard" aria-label="게임 시작 예정">' +
+      '<div class="kicker">🗓️ 게임 시작 예정</div>' +
+      '<div class="sched-when">' + esc(p.date) + ' <b>' + esc(p.time) + '</b></div>' +
+      '<div class="sched-left' + (r.soon ? ' soon' : '') + '" id="schedLeft">' + esc(r.text) + '</div>' +
+      '<p class="sched-note">정확한 시작은 관리자가 누르는 순간이며, 이 시각은 안내용입니다.</p>' +
+      '</section>';
   }
 
   /* ---------- 🔮 오늘의 생존 운세 ---------- */
@@ -744,6 +813,7 @@
       : (cap.max != null ? '선착순 ' + cap.max + '명 마감 · ' + cap.left + '자리 남았습니다. 체크하고 아이디·전화번호를 입력하면 참가할 수 있습니다.' : '체크하고 아이디·전화번호를 모두 입력하면 참가할 수 있습니다.');
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       refNote() +
+      scheduleBlock(st) +
       '<section class="card">' +
       '<div class="kicker">참가자 모집 중</div>' +
       '<div class="h">LAST ONE에 참가하기</div>' +
@@ -789,6 +859,7 @@
   function viewWaiting(st) {
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       (S.echoCode ? recoveryCard() : "") +
+      scheduleBlock(st) +
       meCard(st.me, st.game) +
       shareCard() +
       '<section class="card"><div class="kicker">참가자 모집 중</div>' +
@@ -1366,12 +1437,25 @@
   }
 
   /* ---------- boot ---------- */
+  // 👀 방문(접속) 기록 — 이 페이지를 연 '최초 1회'만 보낸다.
+  // 15초 자동 새로고침(poll)·화면 복귀(visibilitychange)에서는 절대 보내지 않는다.
+  function sendVisit() {
+    if (S.visitSent) return;
+    S.visitSent = true;
+    var headers = {};
+    if (S.token) headers["x-participant-token"] = S.token;
+    fetch(API + "?action=visit&_=" + Date.now(), { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .catch(function () {});
+  }
+
   function boot() {
     S.token = getToken();
     S.echoCode = "";
     S.ref = readRef();
     var topShare = document.getElementById("shareTop");
     if (topShare) topShare.addEventListener("click", shareGame);
+    sendVisit();
     refresh();
     S.poll = setInterval(function () {
       if (document.hidden || typingInApp()) return;
