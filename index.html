@@ -113,6 +113,10 @@
   .hero .win .at{color:var(--muted2); font-weight:700}
   .money{font-size:15px; font-weight:800; color:#ffd479; letter-spacing:.02em}
   .divider{height:1px; background:var(--line); margin:14px 0}
+  /* 🏳️ 게임 포기하기 (2026-12-02g) */
+  .giveup{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  .giveupbox{margin-top:14px; border:1px solid rgba(255,45,63,.42); background:rgba(255,45,63,.06); border-radius:13px; padding:13px 14px}
+  .giveupbox p{margin:0; font-size:12.5px; color:#ffb3ba; line-height:1.65; font-weight:600}
   details.rec{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
   details.rec summary{cursor:pointer; font-size:12.5px; color:var(--muted); font-weight:700; list-style:none}
   details.rec summary::-webkit-details-marker{display:none}
@@ -417,7 +421,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-02f";
+  var BUILD = "2026-12-02g";
 
   var S = {
     state: null,
@@ -444,11 +448,15 @@
     ref: "",
     // 👀 방문 기록을 이미 보냈는지(최초 로드 1회만)
     visitSent: false,
-    // 👀 방문 표시용: 사이트 전체 방문 수 · 내 방문 수
+    // 👀 방문 집계값(서버 응답) — 2026-12-02g 부터 참가자 화면에는 표시하지 않는다(집계는 계속).
     visits: { total: null, mine: null },
     // 이번 페이지 로드에 토큰이 있었는지 / 이번 로드의 방문이 내 계정으로 기록됐는지
     bootHadToken: false,
-    ownVisitDone: false
+    ownVisitDone: false,
+    // 🏳️ 게임 포기하기: 0=버튼 · 1=정말 포기할지 확인 박스
+    giveUpStep: 0,
+    giveUpErr: "",
+    giveUpPending: false
   };
 
   /* ---------- storage: localStorage + cookie ---------- */
@@ -749,15 +757,15 @@
     }
     return '<section class="card"><div class="kicker">내 상태</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
-      fortuneBlock(me) + inviteBlock(me, game) + visitMeLine(me, S.state) +
-      extra + myCodeDetails(me) + '</section>';
+      fortuneBlock(me) + inviteBlock(me, game) +
+      extra + myCodeDetails(me) + giveUpBlock(me, game) + '</section>';
   }
 
   function meInfoCard(me) {
     if (!me) return "";
     return '<section class="card"><div class="kicker">내 참가 정보</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + statusPill(me.status) + '</div>' +
-      fortuneBlock(me) + visitMeLine(me, S.state) + myCodeDetails(me) + '</section>';
+      fortuneBlock(me) + myCodeDetails(me) + '</section>';
   }
 
   // 항상 보이는 '내 복구 코드 상세보기' (접고 펼 수 있음)
@@ -774,6 +782,25 @@
       '<p class="note" style="margin:0 0 2px">다른 기기에서 접속했거나 브라우저 저장 정보가 지워져도, 이 코드를 입력하면 내 참가 상태를 그대로 불러옵니다. 이 화면은 언제든 다시 열어 볼 수 있습니다.</p>' +
       inner + '</div></details>';
   }
+  // 🏳️ 게임 포기하기 — 게임 진행 중이고 내가 생존(alive)일 때만 보인다.
+  // 실수 방지를 위해 2단계(버튼 → 정말 포기할지 확인 박스)로 확인한다.
+  function giveUpBlock(me, game) {
+    if (!me || !game || game.status !== "running" || me.status !== "alive") return "";
+    if (S.giveUpStep === 1) {
+      return '<div class="giveupbox" id="giveUpBox">' +
+        '<p>정말 게임을 포기하시겠습니까?<br>포기하면 즉시 탈락 처리되며 되돌릴 수 없습니다.</p>' +
+        '<div class="grid2" style="margin-top:12px">' +
+        '<button class="btn mini" id="giveUpYes" type="button" style="width:100%;min-height:44px">포기하기</button>' +
+        '<button class="btn ghost mini" id="giveUpNo" type="button" style="width:100%;min-height:44px">취소</button>' +
+        '</div>' +
+        (S.giveUpErr ? '<div class="err">' + esc(S.giveUpErr) + '</div>' : '') +
+        '</div>';
+    }
+    return '<div class="giveup" id="giveUpWrap">' +
+      '<button class="btn danger-ghost mini" id="giveUpBtn" type="button" style="width:100%;min-height:44px">🏳️ 게임 포기하기</button>' +
+      '</div>';
+  }
+
   function recoveryBlock() {
     var m = S.recoveryMsg;
     return '<details class="rec"' + (S.recoveryOpen ? " open" : "") + ' id="recBox">' +
@@ -860,7 +887,6 @@
               ? '<p class="note" style="margin:8px 0 0;color:#ffb3ba">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
               : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:#ff8b96">마감 임박!</strong>' : '') + '</p>') +
           '</div>') +
-      visitRow(st) +
       '<div class="divider"></div>' +
       '<p class="note" style="margin:0 0 2px">친구에게 링크를 보내 함께 참가해 보세요.</p>' +
       shareButtons() +
@@ -886,7 +912,6 @@
       '<div class="divider"></div>' +
       '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
-      visitRow(st) +
       '<p class="note" style="margin:4px 0 0">' + (st.game && st.game.prize_mode === "split"
         ? '1·2등 나누기 · ' + esc((st.game && st.game.prize_split_note) || "1등 70% · 2등 30%")
         : '1등 독식 · 우승자 전액') + '</p>' +
@@ -1005,10 +1030,12 @@
           '<span class="rou">' + esc(e.note || "결과가 나왔습니다") + '</span></span>' +
           '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
       }
-      var label = e.type === "winner" ? "🏆" : "☠️";
+      var label = e.type === "winner" ? "🏆" : (e.note ? "🏳️" : "☠️");
       var text = e.type === "winner"
         ? '<span class="name">@' + esc(e.username) + '</span> 최종 우승했습니다.'
-        : '<span class="name">@' + esc(e.username) + '</span> 탈락했습니다.';
+        : (e.note
+            ? '<span class="name">' + esc(e.note) + '</span>'
+            : '<span class="name">@' + esc(e.username) + '</span> 탈락했습니다.');
       return '<li><span class="ev">' + label + ' ' + text + '</span><span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
     }).join("");
     return '<section class="card">' + title + '<ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
@@ -1335,6 +1362,17 @@
     }
     var claimForm = document.getElementById("claimForm");
     if (claimForm) claimForm.addEventListener("submit", function (e) { e.preventDefault(); doClaim(); });
+    // 🏳️ 게임 포기하기: 버튼 → 확인 박스 → 포기 처리(2단계)
+    var giveUpBtn = document.getElementById("giveUpBtn");
+    if (giveUpBtn) giveUpBtn.addEventListener("click", function () {
+      S.giveUpStep = 1; S.giveUpErr = ""; render();
+    });
+    var giveUpYes = document.getElementById("giveUpYes");
+    if (giveUpYes) giveUpYes.addEventListener("click", doGiveUp);
+    var giveUpNo = document.getElementById("giveUpNo");
+    if (giveUpNo) giveUpNo.addEventListener("click", function () {
+      S.giveUpStep = 0; S.giveUpErr = ""; render();
+    });
     ["rname:real_name", "bank:bank_name", "acct:account_number"].forEach(function (pair) {
       var parts = pair.split(":");
       var el = document.getElementById(parts[0]);
@@ -1444,6 +1482,33 @@
     });
   }
 
+  function doGiveUp() {
+    if (S.giveUpPending) return;
+    S.giveUpPending = true;
+    S.giveUpErr = "";
+    var btn = document.getElementById("giveUpYes");
+    if (btn) { btn.disabled = true; btn.textContent = "포기 처리 중…"; }
+    api("give-up").then(function (j) {
+      S.giveUpPending = false;
+      if (j && j.ok) {
+        S.giveUpStep = 0;
+        S.giveUpErr = "";
+        S.notice = j.result === "finished"
+          ? "🏳️ 게임을 포기했습니다. 포기로 게임이 종료되었습니다."
+          : "🏳️ 게임을 포기했습니다. 즉시 탈락 처리되었습니다.";
+        return refresh();
+      }
+      S.giveUpStep = 1;
+      S.giveUpErr = (j && j.message) || "포기 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    }).catch(function () {
+      S.giveUpPending = false;
+      S.giveUpStep = 1;
+      S.giveUpErr = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
   function doClaim() {
     var rn = document.getElementById("rname"), bk = document.getElementById("bank"), ac = document.getElementById("acct");
     if (rn) S.claimDraft.real_name = rn.value;
@@ -1459,35 +1524,6 @@
       S.claimError = (j && j.message) || "제출에 실패했습니다.";
       render();
     }).catch(function () { S.claimError = "네트워크 오류가 발생했습니다."; render(); });
-  }
-
-  /* ---------- 👀 방문(접속) 표시 ---------- */
-  function visitTotal(st) {
-    if (st && st.visits && typeof st.visits.total === "number") return st.visits.total;
-    return S.visits.total;
-  }
-  function visitMine(me) {
-    if (me && typeof me.visit_count === "number") return me.visit_count;
-    return S.visits.mine;
-  }
-  // 모집 화면 카드의 한 줄: 사이트 전체 방문 수(+내 방문 수)
-  function visitRow(st) {
-    var total = visitTotal(st);
-    if (total == null) return "";
-    var mine = visitMine(st && st.me);
-    return '<div class="row between" style="margin-top:10px"><span class="note">👀 사이트 방문</span>' +
-      '<span style="font-weight:800;font-size:14px">' + total + '회' +
-      (mine != null ? ' <span style="color:var(--muted2);font-weight:600">· 내 방문 ' + mine + '회</span>' : '') +
-      '</span></div>';
-  }
-  // 내 상태 카드의 작은 줄: 내 방문 수 + 전체 방문 수
-  function visitMeLine(me, st) {
-    if (!me) return "";
-    var mine = visitMine(me);
-    if (mine == null) return "";
-    var total = visitTotal(st);
-    return '<div class="note" style="margin-top:8px">👀 내 방문 <b style="color:#fff">' + mine + '회</b>' +
-      (total != null ? ' · 사이트 전체 ' + total + '회' : '') + '</div>';
   }
 
   /* ---------- boot ---------- */
@@ -1524,7 +1560,7 @@
         if (!j || !j.ok) return;
         if (typeof j.total_visits === "number") S.visits.total = j.total_visits;
         if (typeof j.my_visit_count === "number") S.visits.mine = j.my_visit_count;
-        // 서버가 올린 내 방문 수를 화면에 바로 반영한다(내 상태 카드의 visit_count).
+        // 서버가 올린 내 방문 수를 S.visits 에만 반영한다(참가자 화면에는 표시하지 않음).
         refresh();
       })
       .catch(function () {});
