@@ -15,7 +15,7 @@
     --bg:#08080a; --panel:#111114; --panel2:#16161a; --line:#26262c; --line2:#33333b;
     --fg:#f4f4f6; --muted:#9a9aa4; --muted2:#6f6f79;
     --red:#ff2d3f; --red-dark:#c9101f; --green:#2fbf71; --amber:#e0a526;
-    --radius:16px;
+    --radius:16px; --strong:#fff; --danger-text:#ff8b96; --ok-text:#7ee2a6; --gold-text:#ffd479;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -113,7 +113,7 @@
   .hero .win .at{color:var(--muted2); font-weight:700}
   .money{font-size:15px; font-weight:800; color:#ffd479; letter-spacing:.02em}
   .divider{height:1px; background:var(--line); margin:14px 0}
-  /* 🏳️ 게임 포기하기 (2026-12-02g) */
+  /* 🏳️ 게임 포기하기 (2026-12-02i) */
   .giveup{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
   .giveupbox{margin-top:14px; border:1px solid rgba(255,45,63,.42); background:rgba(255,45,63,.06); border-radius:13px; padding:13px 14px}
   .giveupbox p{margin:0; font-size:12.5px; color:#ffb3ba; line-height:1.65; font-weight:600}
@@ -363,6 +363,213 @@
   html[data-theme="neon"] .invite{background:rgba(16,19,42,.78); border-color:var(--line2)}
   html[data-theme="neon"] .invite .invbar i{background:linear-gradient(90deg,#00e5ff,#ff5cf0)}
   html[data-theme="neon"] .sharecard .kicker{color:#9df7ff}
+  /* ==== 2026-12-02i: 🌸🫧🔮🌅🤍 예쁜 신규 테마 5종 ==== */
+  /* 앞의 네 가지는 같은 뼈대를 쓰고 테마마다 색 변수만 바꾼다(본문 글자는 모두 4.5:1 이상 대비). */
+  html[data-theme="blossom"]{
+    --bg:#190b12; --panel:#231019; --panel2:#2c1621; --line:#3b2030; --line2:#502a3e;
+    --fg:#fdf1f5; --muted:#d3b0be; --muted2:#b28b9a;
+    --red:#ff8fba; --red-dark:#d94f7f; --green:#7ee2a6; --amber:#ffc46b; --blue:#9ec8ff;
+    --accent:#ff9dc3; --accent2:#f0679a;
+    --accent-soft:rgba(255,143,186,.15); --accent-line:rgba(255,143,186,.48); --accent-glow:rgba(255,143,186,.70);
+    --btn-grad:linear-gradient(135deg,#ef6f9e,#d23a67 60%,#b62d52); --btn-fg:#fff; --btn-mid:#d23a67;
+    --body-bg:radial-gradient(88% 50% at 50% -12%,rgba(255,143,186,.20),rgba(255,143,186,0) 64%),radial-gradient(56% 34% at 96% 4%,rgba(255,94,150,.13),rgba(255,94,150,0) 66%),#190b12;
+    --card-grad:linear-gradient(180deg,rgba(45,21,32,.92),rgba(30,13,20,.96)); --input-bg:#150a10;
+  }
+  html[data-theme="mint"]{
+    --bg:#04140f; --panel:#082019; --panel2:#0b2a21; --line:#123a2e; --line2:#1a5240;
+    --fg:#effcf7; --muted:#a7cdbf; --muted2:#7fa698;
+    --red:#3fe3b5; --red-dark:#11a983; --green:#5ef0b0; --amber:#ffd479; --blue:#7fd8ff;
+    --accent:#5cf2c6; --accent2:#1fc79b;
+    --accent-soft:rgba(63,227,181,.13); --accent-line:rgba(63,227,181,.45); --accent-glow:rgba(63,227,181,.65);
+    --btn-grad:linear-gradient(135deg,#4df0c4,#1fc79b 58%,#0daa83); --btn-fg:#03211a; --btn-mid:#1fc79b;
+    --body-bg:radial-gradient(90% 52% at 50% -14%,rgba(35,201,160,.22),rgba(35,201,160,0) 64%),radial-gradient(58% 34% at 98% 2%,rgba(64,190,255,.12),rgba(64,190,255,0) 66%),#04140f;
+    --card-grad:linear-gradient(180deg,rgba(9,36,28,.92),rgba(5,24,18,.96)); --input-bg:#03100c;
+  }
+  html[data-theme="violet"]{
+    --bg:#0c0719; --panel:#150f28; --panel2:#1c1534; --line:#2a2146; --line2:#3b2f61;
+    --fg:#f7f3ff; --muted:#b9abd9; --muted2:#9c8dbe;
+    --red:#b18bff; --red-dark:#7c4de0; --green:#7ee2a6; --amber:#ffd479; --blue:#9ec8ff;
+    --accent:#c3a4ff; --accent2:#8f5cff;
+    --accent-soft:rgba(160,120,255,.15); --accent-line:rgba(160,120,255,.50); --accent-glow:rgba(160,120,255,.70);
+    --btn-grad:linear-gradient(135deg,#a97cff,#8150e6 58%,#6a37cf); --btn-fg:#fff; --btn-mid:#8150e6;
+    --body-bg:radial-gradient(88% 50% at 50% -12%,rgba(140,92,255,.24),rgba(140,92,255,0) 64%),radial-gradient(56% 34% at 96% 4%,rgba(196,120,255,.14),rgba(196,120,255,0) 66%),#0c0719;
+    --card-grad:linear-gradient(180deg,rgba(28,21,50,.92),rgba(17,12,32,.96)); --input-bg:#0a0616;
+  }
+  html[data-theme="sunset"]{
+    --bg:#170c08; --panel:#221310; --panel2:#2c1a14; --line:#3d271c; --line2:#553825;
+    --fg:#fff5ee; --muted:#e0bda8; --muted2:#b8917a;
+    --red:#ff9a5c; --red-dark:#e2622d; --green:#8fe0a6; --amber:#ffcf6b; --blue:#9ec8ff;
+    --accent:#ffb072; --accent2:#ffcf6b;
+    --accent-soft:rgba(255,154,92,.15); --accent-line:rgba(255,154,92,.50); --accent-glow:rgba(255,154,92,.70);
+    --btn-grad:linear-gradient(135deg,#ffbd76,#f5824a 55%,#e2622d); --btn-fg:#2a1206; --btn-mid:#f5824a;
+    --body-bg:radial-gradient(90% 52% at 50% -12%,rgba(255,138,74,.22),rgba(255,138,74,0) 64%),radial-gradient(56% 34% at 94% 4%,rgba(255,196,84,.16),rgba(255,196,84,0) 64%),#170c08;
+    --card-grad:linear-gradient(180deg,rgba(44,26,20,.92),rgba(28,15,11,.96)); --input-bg:#130a06;
+  }
+  /* 위 네 테마 공통: 포인트 색만 갈아 끼운다. */
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) body{background:var(--body-bg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .card{background:var(--card-grad); border-color:var(--line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .brand .dot{background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft), 0 0 12px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby{background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.03)); border-color:var(--accent-line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby .mdot{background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), 0 0 8px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby .t,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .kicker,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .notice .nk,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sharecard .kicker{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .btn{background:var(--btn-grad); color:var(--btn-fg); box-shadow:0 10px 24px rgba(0,0,0,.26)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .btn.ghost{background:var(--accent-soft); border-color:var(--accent-line); color:var(--fg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .notice{background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.02) 70%); border-color:var(--accent-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.18)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .rules li:before{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree{background:rgba(0,0,0,.18)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree.on{border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree .req{color:var(--accent); border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree input:focus-visible ~ .box{outline:2px solid var(--accent-line); outline-offset:2px}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds{border-color:var(--accent-line); background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),rgba(0,0,0,0) 68%),var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds-num .u,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds-cap{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd{border-color:var(--accent-line); background:var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-flag,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-top .kicker{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-flag:before{background:var(--accent); box-shadow:0 0 8px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd.urgent{border-color:var(--accent-line); box-shadow:0 0 0 1px var(--accent-soft), 0 0 30px var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd.urgent .cd-time{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .fortune{border-color:var(--accent-line); background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.02) 70%)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .fortune .fk{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite{background:var(--panel2); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite .invbar i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite .inote b{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched{border-color:var(--accent-line); background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),rgba(0,0,0,0) 70%),var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched .kicker,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched-when b{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched-left{background:var(--accent-soft); border-color:var(--accent-line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .capbox.hot{border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .capbox .capbar i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .flash{background:var(--accent-soft); border-color:var(--accent-line); color:var(--fg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .code,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sharelink{background:rgba(255,255,255,.04); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .icobtn{background:rgba(255,255,255,.06); color:var(--fg); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) input{background:var(--input-bg); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) input::placeholder{color:var(--muted2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .bar{background:rgba(0,0,0,.35)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .money{color:var(--amber)}
+  /* 🤍 미니멀 화이트: 밝은 아이보리 바탕 + 다크 텍스트 + 블루 포인트 */
+  html[data-theme="white"]{
+    --bg:#f6f5f1; --panel:#ffffff; --panel2:#f4f3ee; --line:#e5e3dc; --line2:#d3d0c7;
+    --fg:#15171c; --muted:#5c6270; --muted2:#6b7280;
+    --red:#2563eb; --red-dark:#1d4ed8; --green:#15803d; --amber:#b45309; --blue:#2563eb;
+    --accent:#2563eb; --accent2:#1d4ed8; --strong:#15171c; --btn-mid:#2563eb; --btn-fg:#fff;
+    color-scheme:light;
+  }
+  html[data-theme="white"] body{background:radial-gradient(70% 42% at 50% -8%,rgba(37,99,235,.10),rgba(37,99,235,0) 62%),radial-gradient(52% 30% at 100% 0%,rgba(15,23,42,.06),rgba(15,23,42,0) 62%),var(--bg)}
+  html[data-theme="white"] .brand{color:#111827}
+  html[data-theme="white"] .brand .dot{background:#2563eb; box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+  html[data-theme="white"] .madeby{background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(15,23,42,.04)); border-color:rgba(37,99,235,.28); box-shadow:none}
+  html[data-theme="white"] .madeby .mdot{background:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  html[data-theme="white"] .madeby .t{color:#2563eb}
+  html[data-theme="white"] .madeby b{color:#111827}
+  html[data-theme="white"] .kicker{color:#6b7280}
+  html[data-theme="white"] .card{background:#fff; border-color:var(--line); box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px rgba(16,24,40,.05)}
+  html[data-theme="white"] .btn{background:linear-gradient(135deg,#3b82f6,#2563eb 60%,#1d4ed8); color:#fff; box-shadow:0 10px 22px rgba(37,99,235,.22)}
+  html[data-theme="white"] .btn.ghost{background:#fff; border-color:var(--line2); color:#1f2937}
+  html[data-theme="white"] .btn.danger-ghost{border-color:rgba(220,38,38,.4); color:#b91c1c}
+  html[data-theme="white"] input{background:#fff; border-color:var(--line2); color:var(--fg)}
+  html[data-theme="white"] input::placeholder{color:#9ca3af}
+  html[data-theme="white"] input:focus{border-color:#2563eb}
+  html[data-theme="white"] .notice{background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(37,99,235,.02) 70%); border-color:rgba(37,99,235,.24); box-shadow:none}
+  html[data-theme="white"] .notice .nk{color:#2563eb}
+  html[data-theme="white"] .notice .nt{color:#111827}
+  html[data-theme="white"] .stats .stat{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .stat .v, html[data-theme="white"] .count.red{color:#111827}
+  html[data-theme="white"] .me .id, html[data-theme="white"] .hero .win{color:#111827}
+  html[data-theme="white"] .money{color:#b45309}
+  html[data-theme="white"] .rules{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .rules li{color:#374151}
+  html[data-theme="white"] .rules b{color:#111827}
+  html[data-theme="white"] .rules li:before{background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.34); color:#2563eb}
+  html[data-theme="white"] .agree{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .agree.on{border-color:rgba(37,99,235,.45); background:rgba(37,99,235,.05)}
+  html[data-theme="white"] .agree .txt{color:#1f2937}
+  html[data-theme="white"] .agree .box{background:#fff; border-color:#cbd5e1}
+  html[data-theme="white"] .agree .req{color:#2563eb; border-color:rgba(37,99,235,.28); background:rgba(37,99,235,.08)}
+  html[data-theme="white"] .code{background:#f8fafc; border-color:var(--line2); color:#111827}
+  html[data-theme="white"] .sharelink{background:#f8fafc; border-color:var(--line2); color:#374151}
+  html[data-theme="white"] .icobtn{background:#fff; border-color:var(--line2); color:#111827}
+  html[data-theme="white"] .odds{border-color:rgba(37,99,235,.26); background:radial-gradient(120% 90% at 50% 0%,rgba(37,99,235,.10),rgba(0,0,0,0) 68%),#fff; box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px rgba(16,24,40,.05)}
+  html[data-theme="white"] .odds-num, html[data-theme="white"] .odds-side .frac, html[data-theme="white"] .gauge-top b{color:#111827}
+  html[data-theme="white"] .odds-num .u, html[data-theme="white"] .odds-cap{color:#2563eb}
+  html[data-theme="white"] .bar{background:#eef1f5; border-color:var(--line2)}
+  html[data-theme="white"] .cd{border-color:rgba(37,99,235,.24); background:linear-gradient(180deg,#fff,#f8fafc)}
+  html[data-theme="white"] .cd-time{color:#111827}
+  html[data-theme="white"] .cd-time .sep{color:#cbd5e1}
+  html[data-theme="white"] .cd-flag, html[data-theme="white"] .cd-top .kicker{color:#2563eb}
+  html[data-theme="white"] .cd-flag:before{background:#2563eb; box-shadow:0 0 8px rgba(37,99,235,.6)}
+  html[data-theme="white"] .cd.urgent .cd-time{color:#dc2626}
+  html[data-theme="white"] .sched{border-color:rgba(37,99,235,.26); background:radial-gradient(120% 90% at 50% 0%,rgba(37,99,235,.10),rgba(0,0,0,0) 70%),#fff; box-shadow:none}
+  html[data-theme="white"] .sched .kicker{color:#2563eb}
+  html[data-theme="white"] .sched-when{color:#111827}
+  html[data-theme="white"] .sched-when b{color:#1d4ed8}
+  html[data-theme="white"] .sched-left{background:#eff6ff; border-color:rgba(37,99,235,.28); color:#1d4ed8}
+  html[data-theme="white"] .fortune{border-color:rgba(37,99,235,.22); background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(255,255,255,.7))}
+  html[data-theme="white"] .fortune .fk{color:#2563eb}
+  html[data-theme="white"] .fortune .ft{color:#111827}
+  html[data-theme="white"] .invite{background:#f8fafc; border-color:var(--line2)}
+  html[data-theme="white"] .invite .ik{color:#374151}
+  html[data-theme="white"] .invite .iv{color:#111827}
+  html[data-theme="white"] .invite .inote b{color:#2563eb}
+  html[data-theme="white"] .invite .invbar{background:#eef1f5; border-color:var(--line2)}
+  html[data-theme="white"] .sharecard .kicker{color:#2563eb}
+  html[data-theme="white"] .invite.done{border-color:rgba(21,128,61,.26); background:rgba(21,128,61,.05)}
+  html[data-theme="white"] .invite.done .inote b{color:#15803d}
+  html[data-theme="white"]{--danger-text:#b91c1c; --ok-text:#15803d; --gold-text:#a16207}
+  html[data-theme="white"] .capbox{background:#f8fafc; border-color:var(--line2)}
+  html[data-theme="white"] .capbox.hot{border-color:rgba(220,38,38,.26); background:rgba(220,38,38,.05)}
+  html[data-theme="white"] .capbox .capbar i{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+  html[data-theme="white"] .capbox .capbar{background:#eef1f5}
+  html[data-theme="white"] .flash{background:rgba(220,38,38,.06); border-color:rgba(220,38,38,.24); color:#b91c1c}
+  html[data-theme="white"] .err{color:#dc2626}
+  html[data-theme="white"] .ok{color:#15803d}
+  html[data-theme="white"] .giveupbox{border-color:rgba(220,38,38,.28); background:rgba(220,38,38,.05)}
+  html[data-theme="white"] .giveupbox p{color:#b91c1c}
+  html[data-theme="white"] .result-hero{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .result-hero .handle{color:#111827}
+  html[data-theme="white"] .result-hero .state{color:#111827}
+  html[data-theme="white"] .result-hero .msg{color:#4b5563}
+  html[data-theme="white"] .result-hero .stamp{background:#f3f4f6}
+  html[data-theme="white"] .result-hero .stamp .v{color:#111827}
+  html[data-theme="white"] .result-hero.out{border-color:rgba(220,38,38,.34); background:radial-gradient(120% 80% at 50% 0%,rgba(220,38,38,.09),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.out .flag{color:#b91c1c; background:rgba(220,38,38,.08); border-color:rgba(220,38,38,.22)}
+  html[data-theme="white"] .result-hero.out .state{color:#dc2626}
+  html[data-theme="white"] .result-hero.out .msg{color:#4b5563}
+  html[data-theme="white"] .result-hero.out .stamp{border-color:rgba(220,38,38,.2)}
+  html[data-theme="white"] .result-hero.win{border-color:rgba(180,83,9,.3); background:radial-gradient(120% 80% at 50% 0%,rgba(217,119,6,.10),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.win .flag{color:#b45309; background:rgba(217,119,6,.10); border-color:rgba(180,83,9,.24)}
+  html[data-theme="white"] .result-hero.win .state{color:#b45309}
+  html[data-theme="white"] .result-hero.second{border-color:rgba(71,85,105,.28); background:radial-gradient(120% 80% at 50% 0%,rgba(71,85,105,.10),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.second .flag{color:#334155; background:rgba(71,85,105,.10); border-color:rgba(71,85,105,.24)}
+  html[data-theme="white"] .result-hero.second .state{color:#334155}
+  html[data-theme="white"] .winner-box{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .winner-box .n{color:#111827}
+  html[data-theme="white"] .winner-box .pr{color:#b45309}
+  html[data-theme="white"] .pill{color:#4b5563}
+  html[data-theme="white"] .pill.alive{color:#15803d; border-color:rgba(21,128,61,.28); background:rgba(21,128,61,.07)}
+  html[data-theme="white"] .pill.out{color:#b91c1c; border-color:rgba(220,38,38,.26); background:rgba(220,38,38,.06)}
+  html[data-theme="white"] .pill.win{color:#a16207; border-color:rgba(161,98,7,.28); background:rgba(217,119,6,.08)}
+  html[data-theme="white"] .pill.wait{color:#4b5563}
+  html[data-theme="white"] .pill.run{color:#b91c1c; border-color:rgba(220,38,38,.28); background:rgba(220,38,38,.06)}
+  html[data-theme="white"] .pill.shieldp{color:#1d4ed8; border-color:rgba(37,99,235,.28); background:rgba(37,99,235,.08)}
+  html[data-theme="white"] .list li.roulette{background:rgba(217,119,6,.07); border-color:rgba(217,119,6,.26)}
+  html[data-theme="white"] .list li.shieldline{background:rgba(37,99,235,.05); border-color:rgba(37,99,235,.22)}
+  html[data-theme="white"] .list li.revived{background:rgba(21,128,61,.06); border-color:rgba(21,128,61,.24)}
+  html[data-theme="white"] .ev .rou{color:#a16207}
+  html[data-theme="white"] .ev .shg{color:#1d4ed8}
+  html[data-theme="white"] .ev .rev{color:#15803d}
+  html[data-theme="white"] .ev .revtag{color:#15803d; background:rgba(21,128,61,.08); border-color:rgba(21,128,61,.28)}
+  html[data-theme="white"] .ev .evtag.rou{color:#a16207; background:rgba(217,119,6,.10); border-color:rgba(217,119,6,.3)}
+  html[data-theme="white"] .ev .evtag.shg{color:#1d4ed8; background:rgba(37,99,235,.08); border-color:rgba(37,99,235,.26)}
+  html[data-theme="white"] .refnote{background:rgba(37,99,235,.07); border-color:rgba(37,99,235,.24); color:#1e40af}
+  html[data-theme="white"] .toast{background:#111827; border-color:#111827; color:#fff}
+  html[data-theme="white"] .verbar{background:#111827; border-color:#111827; color:#fff}
+  html[data-theme="white"] .buildtag{color:#9ca3af}
+  html[data-theme="white"] footer{color:#6b7280}
   /* 🔮 오늘의 생존 운세 */
   .fortune{margin-top:12px; padding:12px 14px; border-radius:13px; border:1px solid rgba(255,45,63,.32);
     background:linear-gradient(135deg,rgba(255,45,63,.12),rgba(255,255,255,.02) 70%);
@@ -408,7 +615,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-02f</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-02i</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -421,7 +628,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-02g";
+  var BUILD = "2026-12-02i";
 
   var S = {
     state: null,
@@ -448,7 +655,7 @@
     ref: "",
     // 👀 방문 기록을 이미 보냈는지(최초 로드 1회만)
     visitSent: false,
-    // 👀 방문 집계값(서버 응답) — 2026-12-02g 부터 참가자 화면에는 표시하지 않는다(집계는 계속).
+    // 👀 방문 집계값(서버 응답) — 2026-12-02i 부터 참가자 화면에는 표시하지 않는다(집계는 계속).
     visits: { total: null, mine: null },
     // 이번 페이지 로드에 토큰이 있었는지 / 이번 로드의 방문이 내 계정으로 기록됐는지
     bootHadToken: false,
@@ -573,15 +780,20 @@
 
   /* ---------- 🎨 시즌 · 테마 ---------- */
   // 관리자가 고른 테마를 화면 전체에 적용한다. 'default' 면 지금 디자인 그대로(속성 없음).
+  // 2026-12-02i: 🌸 blossom · 🫧 mint · 🔮 violet · 🌅 sunset · 🤍 white 추가.
+  var THEME_SURFACE = {
+    default: "#08080a", christmas: "#06130c", neon: "#05060f",
+    blossom: "#190b12", mint: "#04140f", violet: "#0c0719", sunset: "#170c08", white: "#f6f5f1"
+  };
   function applyTheme(theme) {
-    var t = theme === "christmas" || theme === "neon" ? theme : "default";
+    var t = THEME_SURFACE[theme] ? theme : "default";
     if (S.theme === t) return;
     S.theme = t;
     var el = document.documentElement;
     if (t === "default") el.removeAttribute("data-theme");
     else el.setAttribute("data-theme", t);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "christmas" ? "#06130c" : (t === "neon" ? "#05060f" : "#08080a"));
+    if (meta) meta.setAttribute("content", THEME_SURFACE[t]);
   }
 
   /* ---------- 🗓️ 게임 시작 예정 일시 ---------- */
@@ -746,7 +958,7 @@
       (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : statusPill(me.status));
     var extra = "";
     if (me.status === "eliminated" && me.eliminated_at) {
-      extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:#ffb3ba">' + esc(kst(me.eliminated_at)) + '</strong></div>';
+      extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:var(--danger-text)">' + esc(kst(me.eliminated_at)) + '</strong></div>';
     } else if (me.status === "alive") {
       extra = '<div class="divider"></div><div class="note">아직 살아 있습니다. 탈락 발표는 정해진 시간에 자동으로 이뤄집니다.' +
         (shields > 0 ? ' 방패가 있으면 다음 탈락 1회를 막아 줍니다.' : '') + '</div>';
@@ -872,20 +1084,20 @@
       '</label>' +
       '<input id="joinInput" value="' + esc(S.joinValue) + '" placeholder="@ 인스타그램 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="인스타그램 아이디" style="margin-top:12px"' + (cap.full ? ' disabled' : '') + '>' +
       '<input id="phoneInput" type="tel" inputmode="numeric" value="' + esc(S.phoneValue) + '" placeholder="전화번호 (예: 010-1234-5678)" autocomplete="tel" spellcheck="false" maxlength="20" aria-label="전화번호" style="margin-top:10px"' + (cap.full ? ' disabled' : '') + '>' +
-      '<p class="note" style="margin:8px 2px 0">전화번호는 1인 1회 참가 확인에만 쓰이고, <strong style="color:#fff">다른 참가자에게 공개되지 않습니다.</strong></p>' +
+      '<p class="note" style="margin:8px 2px 0">전화번호는 1인 1회 참가 확인에만 쓰이고, <strong style="color:var(--strong)">다른 참가자에게 공개되지 않습니다.</strong></p>' +
       '<button class="btn" id="joinBtn" type="submit" style="margin-top:12px"' + (open ? '' : ' disabled') + '>' + (cap.full ? '참가 마감' : '참가하기') + '</button>' +
-      '<p class="note" id="agreeHint"' + (cap.full ? ' style="margin:8px 0 0;text-align:center;color:#ff8b96"' : ' style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '"') + '>' + esc(hint) + '</p>' +
+      '<p class="note" id="agreeHint"' + (cap.full ? ' style="margin:8px 0 0;text-align:center;color:var(--danger-text)"' : ' style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '"') + '>' + esc(hint) + '</p>' +
       '</form>' + err + '</section>' +
       '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill ' + (cap.full ? 'out' : 'wait') + '">' + st.stats.total + (cap.max != null ? ' / ' + cap.max : '') + '명</div></div>' +
       (cap.max == null
-        ? '<p class="note" style="margin:8px 2px 0">인원 수만 표시됩니다. <strong style="color:#fff">참가자 아이디는 공개되지 않습니다.</strong></p>'
+        ? '<p class="note" style="margin:8px 2px 0">인원 수만 표시됩니다. <strong style="color:var(--strong)">참가자 아이디는 공개되지 않습니다.</strong></p>'
         : '<div class="capbox' + (cap.full || cap.left <= 3 ? ' hot' : '') + '">' +
             '<div class="capline"><span>' + (cap.full ? '선착순 마감 완료' : '선착순 ' + cap.max + '명 모집') + '</span>' +
-            '<span style="color:' + (cap.full ? '#ff8b96' : '#fff') + '">' + st.stats.total + ' / ' + cap.max + '명' + (cap.full ? ' · 마감!' : (cap.left <= 3 ? ' · 마감 임박!' : '')) + '</span></div>' +
+            '<span style="color:' + (cap.full ? 'var(--danger-text)' : 'var(--strong)') + '">' + st.stats.total + ' / ' + cap.max + '명' + (cap.full ? ' · 마감!' : (cap.left <= 3 ? ' · 마감 임박!' : '')) + '</span></div>' +
             '<div class="capbar"><i style="width:' + Math.min(100, Math.round((st.stats.total / cap.max) * 100)) + '%"></i></div>' +
             (cap.full
-              ? '<p class="note" style="margin:8px 0 0;color:#ffb3ba">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
-              : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:#ff8b96">마감 임박!</strong>' : '') + '</p>') +
+              ? '<p class="note" style="margin:8px 0 0;color:var(--danger-text)">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
+              : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:var(--danger-text)">마감 임박!</strong>' : '') + '</p>') +
           '</div>') +
       '<div class="divider"></div>' +
       '<p class="note" style="margin:0 0 2px">친구에게 링크를 보내 함께 참가해 보세요.</p>' +
@@ -908,7 +1120,7 @@
       shareCard() +
       '<section class="card"><div class="kicker">참가자 모집 중</div>' +
       '<div class="count" style="font-size:26px;letter-spacing:-.01em">게임 시작 대기 중</div>' +
-      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:#fff">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
+      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:var(--strong)">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
       '<div class="divider"></div>' +
       '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
@@ -921,7 +1133,7 @@
 
   function recoveryCard() {
     return '<section class="card" style="border-color:rgba(255,45,63,.4)">' +
-      '<div class="kicker" style="color:#ff8b96">참가 완료</div>' +
+      '<div class="kicker" style="color:var(--danger-text)">참가 완료</div>' +
       '<div class="h">이 복구 코드를 꼭 저장해 두세요</div>' +
       '<p class="sub">브라우저 저장 정보가 지워지거나 다른 기기에서 접속할 때 필요합니다.</p>' +
       '<div class="code" id="myCode" style="margin-top:12px">' + esc(S.echoCode) + '</div>' +
@@ -929,7 +1141,7 @@
       '<button class="btn ghost mini" id="copyCode" style="width:100%;min-height:44px">복사하기</button>' +
       '<button class="btn ghost mini" id="hideCode" style="width:100%;min-height:44px">닫기</button>' +
       '</div><div class="ok" id="copyMsg"></div>' +
-      '<p class="note" style="margin-top:10px">닫아도 <strong style="color:#fff">내 복구 코드 상세보기</strong>에서 언제든 다시 볼 수 있습니다.</p></section>';
+      '<p class="note" style="margin-top:10px">닫아도 <strong style="color:var(--strong)">내 복구 코드 상세보기</strong>에서 언제든 다시 볼 수 있습니다.</p></section>';
   }
 
   function countdownCard(st) {
@@ -987,7 +1199,7 @@
       '<p class="note" style="margin:10px 0 0">' + (alive > 1
         ? '매 라운드 최소 1명이 자동으로 탈락합니다. 남은 인원이 줄수록 우승 확률은 오르고, 한 라운드를 버틸 확률은 낮아집니다.'
         : '생존자가 1명이면 우승이 확정됩니다.') +
-      (out ? ' <strong style="color:#ffb3ba">내 탈락 후 남은 참가자 기준입니다.</strong>' : '') + '</p>' +
+      (out ? ' <strong style="color:var(--danger-text)">내 탈락 후 남은 참가자 기준입니다.</strong>' : '') + '</p>' +
       '</section>';
   }
 
@@ -1068,16 +1280,16 @@
     var paid = !!me.claim_paid;
     if (me.claim_submitted || S.claimDone) {
       return '<section class="card" style="border-color:rgba(47,191,113,.35)">' +
-        '<div class="kicker" style="color:#7ee2a6">계좌 정보 제출 완료</div>' +
+        '<div class="kicker" style="color:var(--ok-text)">계좌 정보 제출 완료</div>' +
         '<div class="h">' + (rank === 2 ? '2등 ' : '') + '상금 수령 정보가 접수되었습니다</div>' +
         '<p class="note" style="margin:6px 0 0">관리자가 확인한 뒤 상금 ' + esc(prizeTextOf(st)) + (rank === 2 ? ' 중 2등 몫' : '') +
         ' 지급을 진행합니다. ' +
-        (paid ? '<strong style="color:#7ee2a6">지급 완료</strong>로 표시되어 있습니다.' : '지급이 끝나면 이 화면에 표시됩니다.') +
+        (paid ? '<strong style="color:var(--ok-text)">지급 완료</strong>로 표시되어 있습니다.' : '지급이 끝나면 이 화면에 표시됩니다.') +
         '</p>' + (split && rank === 2 ? '<p class="note" style="margin:6px 0 0">분배: ' + esc(note) + '</p>' : '') + '</section>';
     }
     var bank = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크", "케이뱅크", "SC제일은행", "부산은행", "대구은행", "경남은행", "광주은행", "전북은행", "제주은행", "수협은행", "새마을금고", "우체국", "카카오뱅크(증권)"];
     return '<section class="card" style="border-color:rgba(224,165,38,.4)">' +
-      '<div class="kicker" style="color:#ffd479">상금 수령 정보 · ' + (rank === 2 ? '2등' : '1등') + '</div>' +
+      '<div class="kicker" style="color:var(--gold-text)">상금 수령 정보 · ' + (rank === 2 ? '2등' : '1등') + '</div>' +
       '<div class="h">' + (rank === 2 ? '2등 상금 받을 계좌를 입력해 주세요' : '상금 받을 계좌를 입력해 주세요') + '</div>' +
       '<p class="sub">' + esc('상금 ' + prizeTextOf(st) + (split && rank === 2 ? ' 중 2등 몫(' + note + ')' : '') + ' 지급을 위해 계좌 정보를 입력해 주세요.') + '</p>' +
       '<form id="claimForm" style="margin-top:12px">' +
@@ -1135,7 +1347,7 @@
       '<div class="flag">🥈 내 결과</div>' +
       '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
       '<div class="state">2등</div>' +
-      '<p class="msg">마지막 두 명까지 살아남아 <b style="color:#fff">2등</b>이 되었습니다.<br>상금 ' + esc(prizeTextOf(st)) + '을 ' + esc(note) + '로 나누어 2등 몫을 받습니다.</p>' +
+      '<p class="msg">마지막 두 명까지 살아남아 <b style="color:var(--strong)">2등</b>이 되었습니다.<br>상금 ' + esc(prizeTextOf(st)) + '을 ' + esc(note) + '로 나누어 2등 몫을 받습니다.</p>' +
       '<div class="stamp"><div class="k">마지막 탈락 시각</div><div class="v">' + esc(kst(me.eliminated_at)) + '</div></div>' +
       '</section>';
   }
