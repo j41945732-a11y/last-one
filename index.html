@@ -594,6 +594,62 @@
     background:rgba(86,156,255,.09); border:1px solid rgba(86,156,255,.35); font-size:12.5px; color:#c9dcff; font-weight:600; line-height:1.5}
   @media (prefers-reduced-motion: reduce){ .cd-flag:before, .cd.urgent .cd-time{animation:none} }
   @media (max-width:360px){ .count{font-size:30px} }
+  /* ==== 2026-12-03a: ✊✌️🖐️ 생존자 2명 결승 가위바위보 · 🟢 현재 생존자 ==== */
+  .duel{position:relative; overflow:hidden; border-color:rgba(255,45,63,.55);
+    background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.22), rgba(255,45,63,0) 70%), linear-gradient(180deg,#1d1014,#111114);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 14px 30px rgba(255,45,63,.12)}
+  .duel .kicker{color:#ff8b96}
+  .duel-title{font-size:clamp(20px,6.4vw,25px); font-weight:900; letter-spacing:-.02em; line-height:1.25; margin:8px 0 0; color:#fff; word-break:keep-all}
+  .duel-sub{font-size:12.5px; color:var(--muted); margin:7px 0 0; line-height:1.6; word-break:keep-all}
+  .rpsgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:14px}
+  .rpsbtn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:88px; padding:10px 4px;
+    border-radius:14px; background:#0f0f13; border:1.5px solid var(--line2); color:#fff; font-family:inherit;
+    font-size:13px; font-weight:800; cursor:pointer; letter-spacing:-.01em}
+  .rpsbtn .em{font-size:27px; line-height:1}
+  .rpsbtn:active{transform:translateY(1px)}
+  .rpsbtn.sel{border-color:rgba(255,45,63,.85); background:rgba(255,45,63,.14); box-shadow:0 0 0 1px rgba(255,45,63,.30)}
+  .rpsbtn[disabled]{opacity:.55; cursor:default}
+  .rpsbtn[disabled].sel{opacity:1}
+  .duelstate{margin-top:13px; padding:12px 14px; border-radius:13px; background:var(--panel2); border:1px solid var(--line2)}
+  .duelstate .k{font-size:10px; letter-spacing:.14em; font-weight:800; color:var(--muted2)}
+  .duelstate .v{font-size:14px; font-weight:800; margin-top:4px; color:#fff; line-height:1.5; word-break:keep-all}
+  .duelstate.wait .v{color:#ffd0d5}
+  .duelstate.ok .v{color:#7ee2a6}
+  .duelcd{display:flex; align-items:baseline; justify-content:center; font-size:clamp(30px,10.5vw,42px); font-weight:900;
+    color:#fff; font-variant-numeric:tabular-nums; margin:11px 0 2px; letter-spacing:.01em}
+  .duelcd .sep{color:rgba(255,255,255,.26); margin:0 1px}
+  .duel-cd-cap{text-align:center; font-size:10.5px; color:var(--muted2); font-weight:800; letter-spacing:.12em}
+  .tiebar{margin-top:11px; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:700; color:#ffe1a3;
+    background:rgba(224,165,38,.10); border:1px solid rgba(224,165,38,.35); line-height:1.55; word-break:keep-all}
+  .survivors{margin-top:12px; display:flex; flex-wrap:wrap; gap:7px}
+  .survchip{display:inline-flex; align-items:center; gap:4px; padding:6px 11px; border-radius:99px; font-size:13px; font-weight:800;
+    color:#d8ffe6; background:rgba(47,191,113,.12); border:1px solid rgba(47,191,113,.45); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .survchip .at{color:#7ee2a6; font-weight:800}
+  .survchip.me{color:#fff; background:rgba(47,191,113,.26); border-color:rgba(47,191,113,.8)}
+  .survchip .metag{font-size:9.5px; font-weight:900; letter-spacing:.08em; color:#0b1a10; background:#7ee2a6; border-radius:99px; padding:1px 6px; margin-left:2px}
+  .duelresult{margin-top:12px; padding:14px; border-radius:14px;
+    background:linear-gradient(135deg,rgba(255,45,63,.14),rgba(255,255,255,.02)); border:1px solid rgba(255,45,63,.42)}
+  .duelresult .k{font-size:10px; letter-spacing:.14em; font-weight:800; color:#ff8b96}
+  .duelresult .line{font-size:14.5px; font-weight:800; color:#fff; margin-top:7px; line-height:1.55; word-break:keep-all}
+  .list li.rpsline{background:rgba(255,45,63,.06); border:1px solid rgba(255,45,63,.28); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.rpsline + li{border-top:0}
+  .ev .evtag.rps{color:#ffb3ba; background:rgba(255,45,63,.12); border:1px solid rgba(255,45,63,.42)}
+  html[data-theme="white"] .duel{background:linear-gradient(180deg,#fff,#f7f6f2); border-color:rgba(220,38,38,.40); box-shadow:0 12px 26px rgba(220,38,38,.08)}
+  html[data-theme="white"] .duel .kicker{color:#b91c1c}
+  html[data-theme="white"] .duel-title,html[data-theme="white"] .duelstate .v,html[data-theme="white"] .duelcd,
+  html[data-theme="white"] .duelresult .line{color:#161618}
+  html[data-theme="white"] .rpsbtn{background:#fff; border-color:#d8d4cc; color:#161618}
+  html[data-theme="white"] .rpsbtn.sel{border-color:#dc2626; background:rgba(220,38,38,.08)}
+  html[data-theme="white"] .duelstate{background:#f2f0ea; border-color:#ddd9d1}
+  html[data-theme="white"] .duelstate.wait .v{color:#b91c1c}
+  html[data-theme="white"] .duelcd .sep{color:#c2bcb1}
+  html[data-theme="white"] .tieber{color:#92400e; background:rgba(217,119,6,.10); border-color:rgba(217,119,6,.32)}
+  html[data-theme="white"] .survchip{color:#0f5c37; background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.45)}
+  html[data-theme="white"] .survchip.me{color:#08411f; background:rgba(22,163,74,.18); border-color:rgba(22,163,74,.70)}
+  html[data-theme="white"] .duelresult{background:rgba(220,38,38,.05); border-color:rgba(220,38,38,.30)}
+  html[data-theme="white"] .duelresult .k{color:#b91c1c}
+  html[data-theme="white"] .list li.rpsline{background:rgba(220,38,38,.05); border-color:rgba(220,38,38,.22)}
+  html[data-theme="white"] .ev .evtag.rps{color:#b91c1c; background:rgba(220,38,38,.08); border-color:rgba(220,38,38,.3)}
 </style>
 </head>
 <body>
@@ -615,7 +671,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-02i</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-03a</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -628,7 +684,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-02i";
+  var BUILD = "2026-12-03a";
 
   var S = {
     state: null,
@@ -663,7 +719,10 @@
     // 🏳️ 게임 포기하기: 0=버튼 · 1=정말 포기할지 확인 박스
     giveUpStep: 0,
     giveUpErr: "",
-    giveUpPending: false
+    giveUpPending: false,
+    // ✊✌️🖐️ 결승 가위바위보 선택 전송 중 · 오류
+    rpsPending: false,
+    rpsErr: ""
   };
 
   /* ---------- storage: localStorage + cookie ---------- */
@@ -1042,6 +1101,7 @@
       '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
       '<li><b>자동 탈락</b> 시작 후 <b>정해진 간격</b>마다 무작위로 자동 탈락 · 창을 닫아도 진행</li>' +
       '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
+      '<li><b>결승 가위바위보</b> 마지막 <b>2명</b>이 남으면 자동 탈락이 멈추고 ✌️✊🖐️ 대결 · 두 사람 모두 내면 <b>30분 뒤</b> 발표 · 비기면 재대결(<b>15분 뒤</b>)</li>' +
       last +
       '</ol></div>';
   }
@@ -1222,6 +1282,11 @@
     var title = '<div class="h">탈락 · 부활 기록</div>';
     if (!st.events.length) return '<section class="card">' + title + '<p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
     var items = st.events.map(function (e) {
+      if (e.type === "rps") {
+        return '<li class="rpsline"><span class="ev"><span class="evtag rps">✊✌️🖐️</span>' +
+          '<span class="name">' + esc(e.note || "결승 가위바위보가 진행 중입니다.") + '</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
       if (e.type === "revived") {
         return '<li class="revived"><span class="ev"><span class="revtag">🔄 부활</span>' +
           '<span class="name rev">@' + esc(e.username) + '</span> <span class="rev">패자부활전으로 부활했습니다!</span></span>' +
@@ -1253,11 +1318,106 @@
     return '<section class="card">' + title + '<ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
   }
 
+  /* ---------- ✊✌️🖐️ 결승 가위바위보 (2026-12-03a) ---------- */
+  var RPS_LABEL = { rock: "바위", scissors: "가위", paper: "보" };
+  var RPS_EMOJI = { rock: "✊", scissors: "✌️", paper: "🖐️" };
+  var RPS_ORDER = ["scissors", "rock", "paper"];
+  function duelOf(st) { return (st && st.rps && st.rps.active) ? st.rps : null; }
+
+  // 생존자 2명 결승 카드 — 본인 화면에만 선택 버튼 3개가 나온다.
+  //   상대가 무엇을 냈는지는 발표 전까지 서버도 보내지 않는다(냈는지 여부만).
+  function duelCard(st) {
+    var r = st.rps;
+    if (!r || !r.active) return "";
+    var me = r.me || null;
+    var finalist = !!(me && me.finalist);
+    var locked = r.phase === "locked";
+    var picked = !!(me && me.picked);
+    var myLabel = picked && me.choice ? RPS_EMOJI[me.choice] + " " + RPS_LABEL[me.choice] : "";
+
+    var head = '<section class="card duel" id="duelCard">' +
+      '<div class="row between"><div class="kicker" style="margin:0">✊✌️🖐️ 결승 가위바위보</div>' +
+      '<span class="pill run">' + (r.round > 1 ? "재대결 " + r.round + "라운드" : "결승 1라운드") + '</span></div>' +
+      '<div class="duel-title">생존자 2명의 결승전</div>';
+
+    var body = "";
+    if (!finalist) {
+      body += '<div class="duelstate wait"><div class="k">진행 상황</div>' +
+        '<div class="v">결승 가위바위보 진행 중 (생존 2명)</div></div>' +
+        '<p class="duel-sub">마지막 두 명이 ✌️ 가위 · ✊ 바위 · 🖐️ 보로 우승자를 정합니다. ' +
+        '결과는 발표 시각에 모두에게 공개됩니다.' + (locked ? ' 지금은 두 사람 모두 선택을 마쳤고 결과 발표를 기다리는 중입니다.' : '') + '</p>' +
+        (r.tie ? '<div class="tieber">🤝 비겼습니다! 두 사람이 다시 선택하면 ' + (r.reveal_minutes || 15) + '분 뒤에 결과가 발표됩니다.</div>' : "");
+    } else if (locked) {
+      body += '<p class="duel-sub">두 사람 모두 선택을 마쳤습니다. 결과는 정해진 시각에 자동으로 발표됩니다.</p>' +
+        (myLabel ? '<div class="duelstate ok"><div class="k">내가 낸 것</div><div class="v">' + esc(myLabel) + ' · 선택 완료!</div></div>' : "") +
+        '<div class="duel-cd-cap" style="margin-top:14px">결과 발표까지</div>' +
+        '<div class="duelcd" id="duelCd" role="timer" aria-live="off" aria-label="결과 발표까지 남은 시간">' +
+        '<span id="rpsM">--</span><span class="sep">:</span><span id="rpsS">--</span></div>' +
+        '<p class="duel-sub" style="text-align:center">' + esc(kst(r.reveal_at)) + ' 발표 · 서버 시간 기준</p>';
+    } else {
+      body += '<p class="duel-sub">' + (picked
+        ? "선택 완료! 상대방 선택을 기다리는 중입니다."
+        : "셋 중 하나를 고르면 바로 확정됩니다. 한 번 내면 바꿀 수 없어요.") + '</p>' +
+        '<div class="rpsgrid" id="rpsGrid">' +
+        RPS_ORDER.map(function (c) {
+          var sel = picked && me.choice === c;
+          return '<button class="rpsbtn' + (sel ? " sel" : "") + '" data-rps="' + c + '" type="button"' +
+            (picked || S.rpsPending ? " disabled" : "") + ' aria-label="' + RPS_LABEL[c] + '">' +
+            '<span class="em" aria-hidden="true">' + RPS_EMOJI[c] + '</span><span>' + RPS_LABEL[c] + '</span></button>';
+        }).join("") + '</div>' +
+        (picked
+          ? '<div class="duelstate ok"><div class="k">내가 낸 것</div><div class="v">' + esc(myLabel) + ' · 선택 완료!</div></div>' +
+            '<div class="duelstate wait" style="margin-top:9px"><div class="k">상대방</div><div class="v">선택 대기 중…</div>' +
+            '<p class="duel-sub" style="margin:6px 0 0">상대가 고르면 자동으로 결과 발표 시간이 정해집니다 (1판은 30분, 재대결은 15분 뒤).</p></div>'
+          : (r.opponent_picked
+            ? '<div class="duelstate wait"><div class="k">상대방</div><div class="v">이미 선택을 마쳤습니다</div>' +
+              '<p class="duel-sub" style="margin:6px 0 0">내가 고르면 바로 결과 발표 시간이 정해집니다 (1판은 30분, 재대결은 15분 뒤).</p></div>'
+            : '')) +
+        (r.tie ? '<div class="tieber">🤝 비겼습니다! 재대결입니다. 둘 다 선택하면 ' + (r.reveal_minutes || 15) + '분 뒤에 결과가 발표됩니다.</div>' : "");
+    }
+
+    var err = S.rpsErr ? '<div class="err">' + esc(S.rpsErr) + '</div>' : "";
+    return head + body + err + '</section>';
+  }
+
+  // 🟢 현재 생존자 목록 — 진행 중에만 서버가 내려 준다(아이디만, 전화번호·토큰 없음).
+  function survivorsCard(st) {
+    var list = (st && st.survivors) || [];
+    if (!list.length) return "";
+    var meName = st.me && st.me.username ? String(st.me.username).toLowerCase() : "";
+    var chips = list.map(function (u) {
+      var isMe = meName && String(u).toLowerCase() === meName;
+      return '<span class="survchip' + (isMe ? " me" : "") + '"><span aria-hidden="true">🟢</span>' +
+        '<span class="at">@</span>' + esc(u) + (isMe ? '<span class="metag">나</span>' : "") + '</span>';
+    }).join("");
+    var duel = !!(st.rps && st.rps.active);
+    return '<section class="card" id="survivorsCard">' +
+      '<div class="row between"><div class="kicker" style="margin:0">🟢 현재 생존자</div>' +
+      '<span class="pill alive">' + list.length + '명</span></div>' +
+      '<div class="survivors">' + chips + '</div>' +
+      '<p class="note" style="margin:10px 0 0">' + (duel
+        ? '마지막 <strong style="color:var(--strong)">2명</strong>이 가위바위보로 우승자를 정합니다.'
+        : '지금 살아남은 참가자입니다. 탈락이 나올 때마다 자동으로 갱신됩니다.') + '</p>' +
+      '</section>';
+  }
+
+  // 종료 화면: 마지막 가위바위보 대결 결과 카드
+  function duelResultCard(st) {
+    var r = st.rps;
+    if (!r || !r.last_result) return "";
+    return '<section class="card duelresult" id="duelResultCard">' +
+      '<div class="k">✊✌️🖐️ 결승 가위바위보 결과' + (r.round > 0 ? " · " + r.round + "라운드" : "") + '</div>' +
+      '<div class="line">' + esc(r.last_result) + '</div>' +
+      (r.last_revealed_at ? '<div class="note" style="margin-top:9px">발표 ' + esc(kst(r.last_revealed_at)) + '</div>' : "") +
+      '</section>';
+  }
+
   function viewRunning(st) {
+    var duel = duelOf(st);
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       (S.echoCode ? recoveryCard() : "") +
-      oddsCard(st) +
-      countdownCard(st) +
+      (duel ? duelCard(st) : (oddsCard(st) + countdownCard(st))) +
+      survivorsCard(st) +
       (st.me ? meCard(st.me, st.game) : noticeVisitor(st)) +
       statsCard(st) +
       eventsCard(st) +
@@ -1404,6 +1564,7 @@
     }
 
     return head + top +
+      duelResultCard(st) +
       finishedStatsCard(st) +
       (me ? meInfoCard(me) : "") +
       eventsCard(st) +
@@ -1585,6 +1746,10 @@
     if (giveUpNo) giveUpNo.addEventListener("click", function () {
       S.giveUpStep = 0; S.giveUpErr = ""; render();
     });
+    // ✊✌️🖐️ 결승 가위바위보: 가위 / 바위 / 보
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rps]"), function (b) {
+      b.addEventListener("click", function () { doRpsPick(b.getAttribute("data-rps")); });
+    });
     ["rname:real_name", "bank:bank_name", "acct:account_number"].forEach(function (pair) {
       var parts = pair.split(":");
       var el = document.getElementById(parts[0]);
@@ -1595,9 +1760,21 @@
   function startTick() {
     if (S.tick) clearInterval(S.tick);
     var st = S.state;
-    if (!st || st.game.status !== "running" || !st.game.next_elimination_at) return;
-    var target = new Date(st.game.next_elimination_at).getTime();
+    if (!st || st.game.status !== "running") return;
+    // ✊✌️🖐️ 결승: 둘 다 냈으면 결과 발표까지(mm:ss), 아니면 다음 탈락 카운트다운
+    var rpsTarget = (st.rps && st.rps.active && st.rps.reveal_at) ? new Date(st.rps.reveal_at).getTime() : 0;
+    var elTarget = st.game.next_elimination_at ? new Date(st.game.next_elimination_at).getTime() : 0;
+    if (!rpsTarget && !elTarget) return;
+    var target = elTarget || rpsTarget;
     S.tick = setInterval(function () {
+      // 결승 가위바위보 발표까지 00분:00초
+      if (document.getElementById("rpsM")) {
+        var leftR = Math.max(0, rpsTarget - nowServer());
+        if (leftR <= 0) { clearInterval(S.tick); S.tick = null; refresh(); return; }
+        var mR = Math.floor(leftR / 60000), sR = Math.floor((leftR % 60000) / 1000);
+        var em = document.getElementById("rpsM"); if (em) em.textContent = pad(mR);
+        var es = document.getElementById("rpsS"); if (es) es.textContent = pad(sR);
+      }
       if (!document.getElementById("cdS")) return;
       var left = Math.max(0, target - nowServer());
       if (left <= 0) { clearInterval(S.tick); S.tick = null; refresh(); return; }
@@ -1717,6 +1894,28 @@
       S.giveUpPending = false;
       S.giveUpStep = 1;
       S.giveUpErr = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
+  function doRpsPick(choice) {
+    if (S.rpsPending) return;
+    if (["rock", "scissors", "paper"].indexOf(choice) < 0) return;
+    S.rpsPending = true;
+    S.rpsErr = "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rps]"), function (b) { b.disabled = true; });
+    api("rps-pick", { choice: choice }).then(function (j) {
+      S.rpsPending = false;
+      if (j && j.ok) {
+        S.notice = "";
+        S.rpsErr = "";
+        return refresh();
+      }
+      S.rpsErr = (j && j.message) || "선택을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    }).catch(function () {
+      S.rpsPending = false;
+      S.rpsErr = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
       render();
     });
   }
