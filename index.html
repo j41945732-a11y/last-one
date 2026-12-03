@@ -1350,7 +1350,7 @@
     } else if (locked) {
       body += '<p class="duel-sub">두 사람 모두 선택을 마쳤습니다. 결과는 정해진 시각에 자동으로 발표됩니다.</p>' +
         (myLabel ? '<div class="duelstate ok"><div class="k">내가 낸 것</div><div class="v">' + esc(myLabel) + ' · 선택 완료!</div></div>' : "") +
-        '<div class="duel-cd-cap" style="margin-top:14px">결과 발표까지</div>' +
+        '<div class="duel-cd-cap" style="margin-top:14px">결과 발표까지 (분 : 초)</div>' +
         '<div class="duelcd" id="duelCd" role="timer" aria-live="off" aria-label="결과 발표까지 남은 시간">' +
         '<span id="rpsM">--</span><span class="sep">:</span><span id="rpsS">--</span></div>' +
         '<p class="duel-sub" style="text-align:center">' + esc(kst(r.reveal_at)) + ' 발표 · 서버 시간 기준</p>';
