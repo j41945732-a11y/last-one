@@ -127,6 +127,15 @@
   .verbar button{min-height:36px; padding:0 13px; border-radius:10px; border:0; background:var(--red); color:#fff; font-size:12.5px; font-weight:800}
   .buildtag{margin-top:8px; font-size:10px; color:#5f5f6a; letter-spacing:.02em}
   .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
+  /* 💸 직전 판 1등 상금 지급 완료 — 모집·진행 화면 맨 위 작은 한 줄 (2026-12-03e) */
+  .lastpaid{display:flex; align-items:center; justify-content:center; gap:6px; text-align:center;
+    margin:0 0 12px; padding:7px 12px; border-radius:999px; font-size:12px; line-height:1.45; letter-spacing:-.01em;
+    color:var(--muted); background:rgba(47,191,113,.06); border:1px solid rgba(47,191,113,.26); word-break:keep-all}
+  .lastpaid .ico{flex:0 0 auto; font-size:11.5px; line-height:1}
+  .lastpaid .id{font-weight:800; color:var(--strong)}
+  .lastpaid .done{font-weight:800; color:var(--ok-text); white-space:nowrap}
+  .lastpaid.pending{background:rgba(255,255,255,.02); border-color:var(--line)}
+  .lastpaid.pending .done{color:var(--muted2); font-weight:700}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   /* ---- 참가 화면: 게임 진행 방식 4줄 안내 + 필수 확인 체크 ---- */
   .rules{margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 14px 5px}
@@ -689,7 +698,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-03d</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-03e</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -702,7 +711,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-03d";
+  var BUILD = "2026-12-03e";
 
   var S = {
     state: null,
@@ -1632,6 +1641,22 @@
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
   }
 
+  /* 💸 직전 판 1등 상금 지급 완료 — 새 판(모집·진행) 화면 맨 위 아주 작은 한 줄.
+     서버(game-api)가 game_history 최신 한 판만 내려 준다. 아이디와 지급 여부만 쓰고
+     계좌·실명·전화번호는 서버가 아예 보내지 않는다. 이번 판이 끝났을 때(finished)는
+     이미 위쪽 우승자 카드에 지급 상태가 있으므로 이 줄은 그리지 않는다. */
+  function lastRoundLine(st) {
+    var lr = st && st.last_round;
+    if (!lr || !lr.winner_username) return "";
+    if (st.game && st.game.status === "finished") return "";
+    var paid = !!lr.winner_paid;
+    return '<div class="lastpaid' + (paid ? "" : " pending") + '" id="lastRoundLine" role="note">' +
+      '<span class="ico" aria-hidden="true">💸</span>' +
+      '<span>직전 판 1등 <b class="id">@' + esc(lr.winner_username) + '</b> 상금 ' +
+      '<b class="done">' + (paid ? '지급 완료' : '지급 준비 중') + '</b></span>' +
+      '</div>';
+  }
+
   function render() {
     var app = document.getElementById("app");
     var st = S.state;
@@ -1651,7 +1676,7 @@
     } else {
       html = viewFinished(st);
     }
-    app.innerHTML = html;
+    app.innerHTML = lastRoundLine(st) + html;
     bind();
     startTick();
   }
