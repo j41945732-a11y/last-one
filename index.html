@@ -1283,7 +1283,7 @@
     if (!st.events.length) return '<section class="card">' + title + '<p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
     var items = st.events.map(function (e) {
       if (e.type === "rps") {
-        return '<li class="rpsline"><span class="ev"><span class="evtag rps">✊✌️🖐️</span>' +
+        return '<li class="rpsline"><span class="ev"><span class="evtag rps">결승</span>' +
           '<span class="name">' + esc(e.note || "결승 가위바위보가 진행 중입니다.") + '</span></span>' +
           '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
       }
