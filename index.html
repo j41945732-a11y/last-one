@@ -689,7 +689,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-03c</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-03d</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -702,7 +702,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-03c";
+  var BUILD = "2026-12-03d";
 
   var S = {
     state: null,
@@ -1405,8 +1405,7 @@
       } else {
         body += '<div class="duelstate wait"><div class="k">진행 상황</div>' +
           '<div class="v">결승 가위바위보 진행 중 (생존 2명)</div>' +
-          '<p class="duel-sub" style="margin:6px 0 0">마지막 두 명이 ✌️ 가위 · ✊ 바위 · 🖐️ 보로 우승자를 정합니다. ' +
-          '두 명 모두 고르면 ' + (r.reveal_minutes || 30) + '분 뒤 결과가 모두에게 공개됩니다.</p></div>';
+          '<p class="duel-sub" style="margin:6px 0 0">마지막 두 명이 ✌️ 가위 · ✊ 바위 · 🖐️ 보로 우승자를 정합니다.</p></div>';
       }
       if (r.tie) {
         body += '<div class="tieber">🤝 비겼습니다! 두 사람이 다시 선택하면 ' + (r.reveal_minutes || 15) + '분 뒤에 결과가 발표됩니다.</div>';
