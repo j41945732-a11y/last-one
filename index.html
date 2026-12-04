@@ -699,7 +699,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-03e</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-04a</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -712,7 +712,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-03e";
+  var BUILD = "2026-12-04a";
 
   var S = {
     state: null,
@@ -1032,6 +1032,49 @@
     if (el.textContent !== v) el.textContent = v;
   }
 
+  /* ---------- 💰 참가비 · 입금 계좌 안내 (2026-12-04a) ---------- */
+  // 관리자가 last-admin 에서 바꾼 참가비·계좌·안내 문구를 그대로 읽어 화면에 보여 준다.
+  // 아직 관리자가 계좌를 넣지 않았으면 안내 박스는 참가비 줄만 보여 준다.
+  function feeTextOf(st) {
+    var v = st && st.game ? st.game.entry_fee_text : "";
+    return v ? String(v) : "500원";
+  }
+
+  function payInfoOf(st) {
+    var g = (st && st.game) || {};
+    return {
+      fee: feeTextOf(st),
+      bank: g.payment_bank ? String(g.payment_bank) : "",
+      account: g.payment_account ? String(g.payment_account) : "",
+      holder: g.payment_holder ? String(g.payment_holder) : "",
+      note: g.payment_note ? String(g.payment_note) : ""
+    };
+  }
+
+  // mode: "join"(참가 전 안내) | "pending"(입금 확인 대기) | "done"(참가 확정)
+  function paymentBlock(st, mode) {
+    var p = payInfoOf(st);
+    var pending = mode === "pending";
+    var head = pending ? "⏳ 입금 확인 대기 중" : (mode === "done" ? "✅ 참가 확정 · 참가비" : "💰 참가비");
+    var rows = "";
+    if (p.bank || p.account) {
+      rows += '<div class="row between" style="margin-top:8px;gap:10px"><span class="note">입금 계좌</span>' +
+        '<span style="font-weight:800;text-align:right">' + esc((p.bank ? p.bank + " " : "") + p.account) + '</span></div>';
+      if (p.holder) {
+        rows += '<div class="row between" style="margin-top:4px;gap:10px"><span class="note">예금주</span><span style="font-weight:800">' + esc(p.holder) + '</span></div>';
+      }
+      rows += '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:40px;margin-top:10px">계좌번호 복사</button>' +
+        '<div class="ok" id="copyAccountMsg"></div>';
+    }
+    return '<div class="capbox' + (pending ? ' hot' : '') + '">' +
+      '<div class="capline"><span>' + esc(head) + '</span><span style="color:var(--strong)">' + esc(p.fee) + '</span></div>' +
+      (pending ? '<p class="note" style="margin:8px 0 0">참가비를 아래 계좌로 입금하시면 관리자 확인 후 <strong style="color:var(--strong)">참가가 확정</strong>됩니다. (보통 순서대로 확인합니다)</p>' : '') +
+      (mode === "join" ? '<p class="note" style="margin:8px 0 0">참가 신청 후 <strong style="color:var(--strong)">참가비를 입금</strong>하면 관리자 확인 후 참가가 확정됩니다.</p>' : '') +
+      rows +
+      (p.note ? '<p class="note" style="margin:8px 0 0">' + esc(p.note) + '</p>' : '') +
+      '</div>';
+  }
+
   /* ---------- rendering ---------- */
   function statusPill(status) {
     if (status === "alive") return '<span class="pill alive">🟢 생존 중</span>';
@@ -1042,8 +1085,9 @@
   function meCard(me, game) {
     if (!me) return "";
     var shields = Number(me.shield_count || 0);
+    var pending = me.payment_status === "pending";
     var right = (shields > 0 ? '<span class="pill shieldp">🛡️ 방패 ' + shields + '개 보유</span>' : '') +
-      (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : statusPill(me.status));
+      (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : (pending ? '<span class="pill wait">⏳ 입금 확인 대기 중</span>' : statusPill(me.status)));
     var extra = "";
     if (me.status === "eliminated" && me.eliminated_at) {
       extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:var(--danger-text)">' + esc(kst(me.eliminated_at)) + '</strong></div>';
@@ -1053,7 +1097,9 @@
     } else if (me.status === "winner") {
       extra = '<div class="divider"></div><div class="note">최종 우승자입니다. 아래에서 상금 수령 정보를 확인해 주세요.</div>';
     } else if (me.status === "waiting") {
-      extra = '<div class="divider"></div><div class="note">참가가 완료되었습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</div>';
+      extra = pending
+        ? '<div class="divider"></div>' + paymentBlock(S.state, "pending")
+        : '<div class="divider"></div><div class="note">참가가 완료되었습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</div>';
     }
     return '<section class="card"><div class="kicker">내 상태</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
@@ -1128,6 +1174,7 @@
       '<div class="rt">게임 진행 방식</div>' +
       '<ol>' +
       '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
+      '<li><b>참가비</b> <b class="prize">' + esc(feeTextOf(st)) + '</b> 입금 후 관리자 확인으로 참가 확정 · 미입금은 참가 불가</li>' +
       '<li><b>자동 탈락</b> 시작 후 <b>정해진 간격</b>마다 무작위로 자동 탈락 · 창을 닫아도 진행</li>' +
       '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
       '<li><b>결승 가위바위보</b> 마지막 <b>2명</b>이 남으면 자동 탈락이 멈추고 ✌️✊🖐️ 대결 · 두 사람 모두 내면 <b>30분 뒤</b> 발표 · 비기면 재대결(<b>15분 뒤</b>)</li>' +
@@ -1138,7 +1185,8 @@
   // 체크 + 아이디 + 전화번호가 모두 채워져야 참가 가능(선착순 마감이면 체크해도 불가)
   function joinCapacity(st) {
     var max = st && st.game && st.game.max_participants != null ? Number(st.game.max_participants) : null;
-    var n = st && st.stats ? Number(st.stats.total || 0) : 0;
+    // 💰 입금 대기(pending)도 자리를 잡고 있으므로 정원 계산에는 등록 전체(joined_total)를 쓴다.
+    var n = st && st.stats ? Number(st.stats.joined_total != null ? st.stats.joined_total : (st.stats.total || 0)) : 0;
     var full = max != null && n >= max;
     return { max: max, n: n, full: full, left: max == null ? null : Math.max(0, max - n) };
   }
@@ -1164,6 +1212,7 @@
       '<div class="h">LAST ONE에 참가하기</div>' +
       '<p class="sub">인스타그램 아이디와 전화번호(중복 참가 방지용, 비공개)로 1인 1회 참가합니다.</p>' +
       rulesBlock(prizeTextOf(st), st) +
+      paymentBlock(st, "join") +
       '<form id="joinForm" style="margin-top:2px">' +
       '<label class="agree' + (S.agree ? ' on' : '') + '" id="agreeLabel">' +
       '<input type="checkbox" id="agreeCheck"' + (S.agree ? ' checked' : '') + ' aria-label="위 게임 진행 방식을 확인했습니다">' +
@@ -1178,12 +1227,15 @@
       '<p class="note" id="agreeHint"' + (cap.full ? ' style="margin:8px 0 0;text-align:center;color:var(--danger-text)"' : ' style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '"') + '>' + esc(hint) + '</p>' +
       '</form>' + err + '</section>' +
       '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill ' + (cap.full ? 'out' : 'wait') + '">' + st.stats.total + (cap.max != null ? ' / ' + cap.max : '') + '명</div></div>' +
+      (Number(st.stats.pending || 0) > 0
+        ? '<p class="note" style="margin:8px 2px 0">⏳ 입금 확인 대기 <strong style="color:var(--strong)">' + Number(st.stats.pending) + '명</strong> — 관리자 확인이 끝나면 참가자로 집계됩니다.</p>'
+        : '') +
       (cap.max == null
         ? '<p class="note" style="margin:8px 2px 0">인원 수만 표시됩니다. <strong style="color:var(--strong)">참가자 아이디는 공개되지 않습니다.</strong></p>'
         : '<div class="capbox' + (cap.full || cap.left <= 3 ? ' hot' : '') + '">' +
             '<div class="capline"><span>' + (cap.full ? '선착순 마감 완료' : '선착순 ' + cap.max + '명 모집') + '</span>' +
-            '<span style="color:' + (cap.full ? 'var(--danger-text)' : 'var(--strong)') + '">' + st.stats.total + ' / ' + cap.max + '명' + (cap.full ? ' · 마감!' : (cap.left <= 3 ? ' · 마감 임박!' : '')) + '</span></div>' +
-            '<div class="capbar"><i style="width:' + Math.min(100, Math.round((st.stats.total / cap.max) * 100)) + '%"></i></div>' +
+            '<span style="color:' + (cap.full ? 'var(--danger-text)' : 'var(--strong)') + '">' + cap.n + ' / ' + cap.max + '명' + (cap.full ? ' · 마감!' : (cap.left <= 3 ? ' · 마감 임박!' : '')) + '</span></div>' +
+            '<div class="capbar"><i style="width:' + Math.min(100, Math.round((cap.n / cap.max) * 100)) + '%"></i></div>' +
             (cap.full
               ? '<p class="note" style="margin:8px 0 0;color:var(--danger-text)">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
               : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:var(--danger-text)">마감 임박!</strong>' : '') + '</p>') +
@@ -1211,7 +1263,9 @@
       '<div class="count" style="font-size:26px;letter-spacing:-.01em">게임 시작 대기 중</div>' +
       '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:var(--strong)">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
       '<div class="divider"></div>' +
-      '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명</span></div>' +
+      '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명' +
+        (Number(st.stats.pending || 0) > 0 ? ' <span class="note" style="font-weight:600">+ 입금 대기 ' + Number(st.stats.pending) + '명</span>' : '') + '</span></div>' +
+      '<div class="row between" style="margin-top:10px"><span class="note">💰 이번 판 참가비</span><span style="font-weight:800">' + esc(feeTextOf(st)) + '</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
       '<p class="note" style="margin:4px 0 0">' + (st.game && st.game.prize_mode === "split"
         ? '1·2등 나누기 · ' + esc((st.game && st.game.prize_split_note) || "1등 70% · 2등 30%")
@@ -1792,6 +1846,12 @@
     var copy = document.getElementById("copyCode");
     if (copy) copy.addEventListener("click", function () {
       copyText(S.echoCode || "", "copyMsg", "복사했습니다. 안전한 곳에 저장해 두세요.");
+    });
+    // 💰 입금 계좌번호 복사 (친구들이 토스·뱅킹에 붙여넣기 쉽게)
+    var copyAcc = document.getElementById("copyAccount");
+    if (copyAcc) copyAcc.addEventListener("click", function () {
+      var info = payInfoOf(S.state);
+      copyText(info.account || "", "copyAccountMsg", "계좌번호 " + (info.account || "") + " 를 복사했습니다.");
     });
     var myBox = document.getElementById("myCodeBox");
     if (myBox) myBox.addEventListener("toggle", function () { S.myCodeOpen = myBox.open; });
