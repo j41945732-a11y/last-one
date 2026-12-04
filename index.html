@@ -1944,7 +1944,7 @@
     var copyAcc = document.getElementById("copyAccount");
     if (copyAcc) copyAcc.addEventListener("click", function () {
       var info = payInfoOf(S.state);
-      copyText(info.account || "", "copyAccountMsg", "계좌번호 " + (info.account || "") + " 를 복사했습니다.");
+      copyText(info.account || "", "copyAccountMsg", "계좌번호 " + (info.account || "") + "를 복사했습니다.");
     });
     var myBox = document.getElementById("myCodeBox");
     if (myBox) myBox.addEventListener("toggle", function () { S.myCodeOpen = myBox.open; });
