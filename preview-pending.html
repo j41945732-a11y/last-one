@@ -1,0 +1,2318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAST ONE</title>
+<meta name="description" content="친구들끼리 하는 자동 생존 탈락 게임 LAST ONE">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LAST ONE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e0e11'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='%23ff2d3f' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#08080a; --panel:#111114; --panel2:#16161a; --line:#26262c; --line2:#33333b;
+    --fg:#f4f4f6; --muted:#9a9aa4; --muted2:#6f6f79;
+    --red:#ff2d3f; --red-dark:#c9101f; --green:#2fbf71; --amber:#e0a526;
+    --radius:16px; --strong:#fff; --danger-text:#ff8b96; --ok-text:#7ee2a6; --gold-text:#ffd479;
+    /* ⏳ 입금 확인 대기 강조(2026-12-04b) — 테마마다 아래에서 색만 바꾼다 */
+    --pend:#f6a821; --pend-fg:#ffcf6b; --pend-line:rgba(246,168,33,.62); --pend-soft:rgba(246,168,33,.15); --pend-tag-fg:#241703;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  a{color:inherit}
+  .wrap{max-width:520px; margin:0 auto; padding:18px 16px 40px}
+  header.site{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 2px 4px}
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.14em; font-size:19px}
+  .brand .dot{width:9px; height:9px; border-radius:50%; background:var(--red); box-shadow:0 0 0 4px rgba(255,45,63,.14)}
+  .brand .thin{color:var(--muted); font-weight:700}
+  .tag{font-size:11px; color:var(--muted2); letter-spacing:.06em}
+  .tagline{font-size:11px; color:var(--muted2); letter-spacing:.06em; margin:0 2px 16px}
+  .madeby{
+    display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+    padding:5px 11px 5px 9px; border-radius:999px;
+    background:linear-gradient(135deg,rgba(255,45,63,.18),rgba(255,45,63,.06) 55%,rgba(255,255,255,.03));
+    border:1px solid rgba(255,45,63,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 14px rgba(255,45,63,.10);
+  }
+  .madeby .mdot{width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:var(--red);
+    box-shadow:0 0 0 3px rgba(255,45,63,.12), 0 0 8px rgba(255,45,63,.8)}
+  .madeby .t{font-size:9.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#ff8b96}
+  .madeby b{font-size:12.5px; font-weight:800; letter-spacing:-.01em; color:#fff}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
+  .card + .card{margin-top:12px}
+  .card.flat{background:transparent}
+  .h{font-size:15px; font-weight:700; margin:0 0 4px; letter-spacing:-.01em}
+  .sub{font-size:12.5px; color:var(--muted); margin:0}
+  .kicker{font-size:11px; letter-spacing:.16em; color:var(--muted2); font-weight:700; margin-bottom:8px}
+  .row{display:flex; align-items:center; gap:10px}
+  .between{justify-content:space-between}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:52px; padding:0 18px; border-radius:13px;
+    border:1px solid transparent; font-size:15.5px; font-weight:800; letter-spacing:-.01em;
+    background:var(--red); color:#fff; cursor:pointer; font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent; color:var(--fg); border-color:var(--line2); font-weight:700}
+  .btn.mini{min-height:38px; width:auto; padding:0 13px; font-size:12.5px; border-radius:10px}
+  .btn[disabled]{opacity:.5; cursor:default}
+  .btn.danger-ghost{background:transparent; border-color:rgba(255,45,63,.45); color:#ff8190}
+  input{
+    width:100%; min-height:52px; padding:0 15px; border-radius:13px;
+    background:#0c0c0f; border:1px solid var(--line2); color:var(--fg);
+    font-size:16px; font-family:inherit; outline:none;
+  }
+  input::placeholder{color:#5d5d67}
+  input:focus{border-color:var(--red)}
+  label.f{display:block; font-size:12px; color:var(--muted); margin:12px 0 6px; font-weight:600}
+  .err{font-size:12.5px; color:#ff7b88; margin-top:10px; min-height:0}
+  .ok{font-size:12.5px; color:#6ede9f; margin-top:10px}
+  .list{list-style:none; margin:0; padding:0}
+  .list li{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid var(--line)}
+  .list li:first-child{border-top:0}
+  .who{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .who .at{color:var(--muted2); font-weight:500}
+  .when{font-size:11.5px; color:var(--muted2); white-space:nowrap}
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:99px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
+  .pill.alive{color:#7ee2a6; border-color:rgba(47,191,113,.35); background:rgba(47,191,113,.07)}
+  .pill.out{color:#ff8b96; border-color:rgba(255,45,63,.35); background:rgba(255,45,63,.07)}
+  .pill.win{color:#ffd479; border-color:rgba(224,165,38,.4); background:rgba(224,165,38,.08)}
+  .pill.wait{color:#c9c9d2; border-color:var(--line2)}
+  /* ⏳ 입금 확인 대기 — 흐린 회색(.wait) 대신 또렷한 호박색으로 */
+  .pill.pending{color:var(--pend-fg); border-color:var(--pend-line); background:var(--pend-soft); font-weight:900}
+  /* ✅ 입금 확인까지 끝난 참가 확정 — 초록으로 분명하게 */
+  .pill.approved{color:#7ee2a6; border-color:rgba(47,191,113,.48); background:rgba(47,191,113,.13); font-weight:900}
+  .count{
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+    font-size:clamp(34px,11vw,46px); font-weight:800; letter-spacing:.01em; line-height:1.05;
+  }
+  .count .u{font-size:.42em; font-weight:700; color:var(--muted); margin:0 1px 0 3px; letter-spacing:0}
+  .count.red{color:#fff}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 14px}
+  .stat .k{font-size:11.5px; color:var(--muted2); font-weight:600}
+  .stat .v{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; letter-spacing:-.01em}
+  .stat .v small{font-size:12px; font-weight:700; color:var(--muted); margin-left:2px}
+  .me{display:flex; align-items:center; gap:12px; justify-content:space-between}
+  .me .id{font-size:17px; font-weight:800; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .me .id .at{color:var(--muted2); font-weight:600}
+  .note{font-size:12px; color:var(--muted2); line-height:1.65}
+  .code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:19px; font-weight:700;
+    letter-spacing:.06em; background:#0b0b0e; border:1px dashed var(--line2); border-radius:12px;
+    padding:14px; text-align:center; user-select:all; word-break:break-all;
+  }
+  .events li{align-items:flex-start}
+  .ev{font-size:13px}
+  .ev .name{font-weight:700}
+  .hero{text-align:center; padding:8px 0 2px}
+  .hero .crown{font-size:30px; line-height:1}
+  .hero .win{font-size:clamp(26px,9vw,36px); font-weight:900; letter-spacing:-.02em; margin:8px 0 2px; word-break:break-all}
+  .hero .win .at{color:var(--muted2); font-weight:700}
+  .money{font-size:15px; font-weight:800; color:#ffd479; letter-spacing:.02em}
+  .divider{height:1px; background:var(--line); margin:14px 0}
+  /* 🏳️ 게임 포기하기 (2026-12-02i) */
+  .giveup{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  .giveupbox{margin-top:14px; border:1px solid rgba(255,45,63,.42); background:rgba(255,45,63,.06); border-radius:13px; padding:13px 14px}
+  .giveupbox p{margin:0; font-size:12.5px; color:#ffb3ba; line-height:1.65; font-weight:600}
+  details.rec{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  details.rec summary{cursor:pointer; font-size:12.5px; color:var(--muted); font-weight:700; list-style:none}
+  details.rec summary::-webkit-details-marker{display:none}
+  details.rec summary:before{content:"› "; color:var(--red); font-weight:800}
+  footer{margin-top:22px; padding-top:14px; border-top:1px solid var(--line); font-size:11px; color:var(--muted2); line-height:1.7; word-break:keep-all}
+  /* 새 빌드 안내(브라우저·GitHub Pages 캐시로 예전 화면이 남아 있을 때) + 빌드 표기 */
+  .verbar{position:fixed; left:12px; right:12px; bottom:12px; z-index:60; display:flex; align-items:center; gap:10px; justify-content:space-between; padding:11px 13px; border-radius:13px; background:#1b1b21; border:1px solid rgba(255,255,255,.18); box-shadow:0 10px 30px rgba(0,0,0,.55); font-size:12.5px; font-weight:700; color:#fff}
+  .verbar button{min-height:36px; padding:0 13px; border-radius:10px; border:0; background:var(--red); color:#fff; font-size:12.5px; font-weight:800}
+  .buildtag{margin-top:8px; font-size:10px; color:#5f5f6a; letter-spacing:.02em}
+  .flash{background:rgba(255,45,63,.08); border:1px solid rgba(255,45,63,.35); color:#ffb3ba; border-radius:12px; padding:11px 13px; font-size:12.5px; margin-bottom:12px}
+  /* 💸 직전 판 1등 상금 지급 완료 — 모집·진행 화면 맨 위 작은 한 줄 (2026-12-03e) */
+  .lastpaid{display:flex; align-items:center; justify-content:center; gap:6px; text-align:center;
+    width:fit-content; max-width:100%; margin:0 auto 12px; padding:7px 12px; border-radius:999px;
+    font-size:12px; line-height:1.45; letter-spacing:-.01em;
+    color:var(--muted); background:rgba(47,191,113,.06); border:1px solid rgba(47,191,113,.26); word-break:keep-all}
+  .lastpaid .ico{flex:0 0 auto; font-size:11.5px; line-height:1}
+  .lastpaid .id{font-weight:800; color:var(--strong)}
+  .lastpaid .done{font-weight:800; color:var(--ok-text); white-space:nowrap}
+  .lastpaid.pending{background:rgba(255,255,255,.02); border-color:var(--line)}
+  .lastpaid.pending .done{color:var(--muted2); font-weight:700}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  /* ---- 참가 화면: 게임 진행 방식 4줄 안내 + 필수 확인 체크 ---- */
+  .rules{margin-top:14px; background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 14px 5px}
+  .rules .rt{font-size:10.5px; letter-spacing:.16em; color:var(--muted2); font-weight:800; margin-bottom:9px}
+  .rules ol{list-style:none; margin:0; padding:0; counter-reset:rg}
+  .rules li{position:relative; counter-increment:rg; padding:0 0 9px 25px; font-size:12.5px; line-height:1.5; color:#cfcfd8; letter-spacing:-.01em; word-break:keep-all}
+  .rules li:before{content:counter(rg); position:absolute; left:0; top:1px; width:17px; height:17px; border-radius:50%; background:rgba(255,45,63,.12); border:1px solid rgba(255,45,63,.42); color:#ff8b96; font-size:10px; font-weight:800; line-height:15px; text-align:center}
+  .rules b{color:#fff; font-weight:800}
+  .agree{position:relative; display:flex; align-items:center; gap:10px; margin-top:12px; padding:12px 13px; border-radius:12px; border:1px solid var(--line2); background:#0c0c0f; cursor:pointer; user-select:none}
+  .agree.on{border-color:rgba(255,45,63,.5); background:rgba(255,45,63,.06)}
+  .agree input[type=checkbox]{position:absolute; left:0; top:0; width:1px; height:1px; min-height:0; padding:0; margin:0; opacity:0; pointer-events:none}
+  .agree .box{position:relative; flex:0 0 auto; width:20px; height:20px; border-radius:6px; border:1.5px solid #4a4a55; background:#111114}
+  .agree input:checked ~ .box{background:var(--red); border-color:var(--red)}
+  .agree input:checked ~ .box:after{content:""; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg)}
+  .agree input:focus-visible ~ .box{outline:2px solid rgba(255,45,63,.65); outline-offset:2px}
+  .agree .txt{font-size:12.5px; font-weight:700; color:#e6e6ec; line-height:1.45; word-break:keep-all}
+  .agree .req{margin-left:auto; flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.06em; color:#ff8b96; border:1px solid rgba(255,45,63,.35); background:rgba(255,45,63,.10); border-radius:99px; padding:2px 7px}
+  /* ---- 결과 화면: 내 탈락 / 내 우승 / 최종 우승자 요약 ---- */
+  .result-hero{padding:22px 16px 20px; text-align:center; border-radius:18px; border:1.5px solid var(--line2); background:var(--panel)}
+  .result-hero .flag{display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.14em}
+  .result-hero .handle{font-size:clamp(27px,9.5vw,35px); font-weight:900; letter-spacing:-.02em; line-height:1.18; margin:12px 0 4px; word-break:break-all; color:#fff}
+  .result-hero .handle .at{color:var(--muted2); font-weight:800}
+  .result-hero .state{font-size:18px; font-weight:900; letter-spacing:-.01em}
+  .result-hero .msg{font-size:13px; line-height:1.65; margin:10px 0 0; color:var(--muted)}
+  .result-hero .stamp{display:inline-block; margin-top:16px; padding:10px 16px; border-radius:12px; background:rgba(0,0,0,.34)}
+  .result-hero .stamp .k{font-size:10.5px; letter-spacing:.14em; font-weight:700; color:var(--muted2)}
+  .result-hero .stamp .v{font-size:13.5px; font-weight:800; color:#fff; margin-top:2px}
+  .result-hero.out{
+    border-color:rgba(255,45,63,.62);
+    background:radial-gradient(120% 80% at 50% 0%, rgba(255,45,63,.20), rgba(255,45,63,0) 72%), linear-gradient(180deg,#1c0c10,#121013);
+    box-shadow:0 0 0 1px rgba(255,45,63,.10), 0 16px 36px rgba(255,45,63,.10);
+  }
+  .result-hero.out .flag{color:#ff8b96; background:rgba(255,45,63,.16); border:1px solid rgba(255,45,63,.48)}
+  .result-hero.out .state{color:#ff5566}
+  .result-hero.out .msg{color:#e9cdd1}
+  .result-hero.out .stamp{border:1px solid rgba(255,45,63,.30)}
+  .result-hero.win{
+    border-color:rgba(224,165,38,.62);
+    background:radial-gradient(120% 80% at 50% 0%, rgba(224,165,38,.18), rgba(224,165,38,0) 72%), linear-gradient(180deg,#1b1608,#121013);
+    box-shadow:0 0 0 1px rgba(224,165,38,.10), 0 16px 36px rgba(224,165,38,.10);
+  }
+  .result-hero.win .flag{color:#ffd479; background:rgba(224,165,38,.16); border:1px solid rgba(224,165,38,.48)}
+  .result-hero.win .state{color:#ffd479}
+  .winner-box{display:flex; align-items:center; gap:11px; margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--panel2); border:1px solid var(--line)}
+  .winner-box .ico{flex:0 0 auto; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:16px; border-radius:10px; background:rgba(224,165,38,.12); border:1px solid rgba(224,165,38,.26)}
+  .winner-box .k{font-size:10.5px; letter-spacing:.14em; font-weight:700; color:var(--muted2)}
+  .winner-box .n{font-size:14.5px; font-weight:800; letter-spacing:-.01em; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .winner-box .n .at{color:var(--muted2)}
+  .winner-box .r{margin-left:auto; flex:0 0 auto; text-align:right}
+  .winner-box .pr{font-size:12.5px; font-weight:800; color:#ffd479; white-space:nowrap}
+  .winner-box .st{margin-top:3px}
+  .winner-box .st .pill{font-size:10.5px; padding:2px 8px}
+  .meta{display:grid; grid-template-columns:58px 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--line); font-size:12px}
+  .meta .k{color:var(--muted2); font-weight:600; font-size:11.5px; padding-top:1px; white-space:nowrap}
+  .meta .v{font-weight:700; text-align:right; line-height:1.45}
+  /* ---- 상단 공유 버튼 ---- */
+  .hdr{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+  .icobtn{width:38px; height:38px; padding:0; border-radius:11px; border:1px solid var(--line2); background:#131317; color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:inherit}
+  .icobtn:active{transform:translateY(1px)}
+  /* ---- 공지 배너 ---- */
+  .notice{
+    display:flex; gap:10px; align-items:flex-start; margin:0 0 12px; padding:12px 14px; border-radius:14px;
+    background:linear-gradient(135deg,rgba(255,45,63,.20),rgba(255,45,63,.06) 60%,rgba(255,255,255,.02));
+    border:1px solid rgba(255,45,63,.48);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(255,45,63,.10);
+  }
+  .notice[hidden]{display:none}
+  .notice .nico{flex:0 0 auto; font-size:15px; line-height:1.4}
+  .notice .nk{font-size:10px; letter-spacing:.16em; font-weight:800; color:#ff8b96; margin-bottom:2px}
+  .notice .nt{font-size:13.5px; font-weight:700; color:#fff; line-height:1.45; word-break:keep-all}
+  /* ---- 친구 초대 · 링크 공유 ---- */
+  .sharecard .kicker{color:#ff8b96}
+  .sharebtns{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px}
+  .sharebtns .btn{min-height:48px; font-size:13px; padding:0 8px; white-space:nowrap; letter-spacing:-.02em}
+  .toast{
+    position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,12px);
+    max-width:calc(100vw - 40px); padding:11px 16px; border-radius:12px; z-index:60;
+    background:#1c1c22; border:1px solid var(--line2); color:#fff; font-size:13px; font-weight:700;
+    box-shadow:0 12px 30px rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .pill.run{color:#ffb3ba; border-color:rgba(255,45,63,.4); background:rgba(255,45,63,.08)}
+  .pill.shieldp{color:#9ec8ff; border-color:rgba(86,156,255,.45); background:rgba(86,156,255,.12)}
+  /* ---- 2026-12-02c: 방패 · 룰렛 · 2등 · 선착순 ---- */
+  .result-hero.second{
+    border-color:rgba(190,200,220,.58);
+    background:radial-gradient(120% 80% at 50% 0%, rgba(190,200,220,.16), rgba(190,200,220,0) 72%), linear-gradient(180deg,#14161b,#121013);
+    box-shadow:0 0 0 1px rgba(190,200,220,.10), 0 16px 36px rgba(190,200,220,.08);
+  }
+  .result-hero.second .flag{color:#dbe4f2; background:rgba(190,200,220,.14); border:1px solid rgba(190,200,220,.42)}
+  .result-hero.second .state{color:#eef3fb}
+  .result-hero.second .msg{color:#dbe2ec}
+  .result-hero.second .stamp{border:1px solid rgba(190,200,220,.26)}
+  .list li.roulette{background:rgba(224,165,38,.07); border:1px solid rgba(224,165,38,.30); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.roulette + li{border-top:0}
+  .list li.shieldline{background:rgba(86,156,255,.07); border:1px solid rgba(86,156,255,.30); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.shieldline + li{border-top:0}
+  .ev .rou{color:#ffe1a3; font-weight:700}
+  .ev .shg{color:#9ec8ff; font-weight:700}
+  .capbox{margin-top:12px; padding:12px 14px; border-radius:13px; background:var(--panel2); border:1px solid var(--line2)}
+  .capbox.hot{border-color:rgba(255,45,63,.45); background:rgba(255,45,63,.06)}
+  .capbox .capbar{margin-top:8px; height:8px; border-radius:99px; background:#0c0c0f; border:1px solid var(--line2); overflow:hidden}
+  .capbox .capbar i{display:block; height:100%; background:linear-gradient(90deg,#ff2d3f,#ff7b88)}
+  .capbox .capline{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800}
+  /* ⏳ 입금 확인 대기 안내 — 카드 맨 위에서 바로 눈에 들어오게 (2026-12-04b) */
+  .pendinghero{
+    margin-top:14px; padding:14px 15px 15px; border-radius:14px;
+    border:1.5px solid var(--pend-line);
+    background:linear-gradient(135deg,var(--pend-soft),rgba(255,255,255,.015) 72%);
+    box-shadow:0 0 0 3px rgba(246,168,33,.08), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .pendinghero .phtag{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px;
+    background:var(--pend); color:var(--pend-tag-fg); font-size:10.5px; font-weight:900; letter-spacing:.1em}
+  .pendinghero .phtitle{margin:10px 0 0; font-size:17px; font-weight:900; letter-spacing:-.02em; line-height:1.4; color:var(--pend-fg); word-break:keep-all}
+  .pendinghero .phdesc{margin:6px 0 0; font-size:12.5px; line-height:1.7; color:var(--fg); word-break:keep-all}
+  .pendinghero .phdesc b{color:var(--pend-fg); font-weight:900}
+  .pendinghero .phnote{margin:9px 0 0; font-size:11.5px; line-height:1.6; color:var(--muted); word-break:keep-all}
+  .pendinghero .phacct{margin-top:11px; padding:11px 12px; border-radius:12px; background:rgba(0,0,0,.24); border:1px solid var(--line2)}
+  .pendinghero .phacct .k{font-size:11px; color:var(--muted); font-weight:700}
+  .pendinghero .phacct .v{margin-top:2px; font-size:16px; font-weight:900; letter-spacing:.01em; word-break:break-all; color:var(--strong)}
+  .pendinghero .phacct .v .bank{font-size:12px; font-weight:800; color:var(--muted); margin-right:5px}
+  /* ✅ 참가 확정(입금 확인 완료) 안내 */
+  .confirmedbox{margin-top:14px; padding:13px 15px; border-radius:14px; border:1px solid rgba(47,191,113,.45); background:rgba(47,191,113,.09)}
+  .confirmedbox .ctitle{margin:0; font-size:14.5px; font-weight:900; letter-spacing:-.01em; color:var(--ok-text)}
+  .confirmedbox .cdesc{margin:5px 0 0; font-size:12px; line-height:1.7; color:var(--muted); word-break:keep-all}
+  /* ---- 탈락 · 부활 기록: 부활 줄은 눈에 띄게 ---- */
+  .list li.revived{background:rgba(47,191,113,.08); border:1px solid rgba(47,191,113,.35); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.revived + li{border-top:0}
+  .ev .rev{color:#7ee2a6; font-weight:800}
+  .ev .revtag{display:inline-block; margin-right:5px; padding:1px 7px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; color:#7ee2a6; background:rgba(47,191,113,.12); border:1px solid rgba(47,191,113,.38); vertical-align:1px}
+  .ev .evtag{display:inline-block; margin-right:5px; padding:1px 7px; border-radius:99px; font-size:10px; font-weight:800; letter-spacing:.06em; vertical-align:1px}
+  .ev .evtag.rou{color:#ffe1a3; background:rgba(224,165,38,.12); border:1px solid rgba(224,165,38,.42)}
+  .ev .evtag.shg{color:#9ec8ff; background:rgba(86,156,255,.12); border:1px solid rgba(86,156,255,.42)}
+  /* ---- 진행 중: 실시간 생존 확률 ---- */
+  .odds{position:relative; overflow:hidden; border-color:rgba(255,45,63,.44);
+    background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.18), rgba(255,45,63,0) 68%), linear-gradient(180deg,#191014,#111114)}
+  .odds .kicker{margin:0}
+  .odds-main{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:12px}
+  .odds-num{font-size:clamp(44px,14.5vw,60px); font-weight:900; line-height:.92; letter-spacing:-.035em; color:#fff; font-variant-numeric:tabular-nums}
+  .odds-num .u{font-size:.34em; font-weight:800; color:#ff8b96; margin-left:2px; letter-spacing:0}
+  .odds-cap{font-size:10.5px; letter-spacing:.14em; font-weight:800; color:#ff8b96; margin-top:9px}
+  .odds-side{flex:0 0 auto; text-align:right; padding-bottom:3px}
+  .odds-side .frac{font-size:17px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .odds-side .fl{font-size:10.5px; color:var(--muted2); font-weight:700; margin-top:3px}
+  .gauge{margin-top:16px}
+  .gauge-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:7px}
+  .gauge-top b{font-size:13.5px; color:#fff; font-variant-numeric:tabular-nums}
+  .bar{height:10px; border-radius:99px; background:#0b0b0e; border:1px solid var(--line2); overflow:hidden}
+  .bar i{display:block; height:100%; min-width:6px; border-radius:99px; background:linear-gradient(90deg,#2fbf71,#8fe07f); transition:width .45s ease}
+  .bar.warn i{background:linear-gradient(90deg,#e0a526,#ffcf6a)}
+  .bar.danger i{background:linear-gradient(90deg,#c9101f,#ff5566)}
+  /* ---- 진행 중: 큰 카운트다운 ---- */
+  .cd{position:relative; overflow:hidden; border-color:rgba(255,45,63,.34); background:linear-gradient(180deg,#141116,#101013)}
+  .cd-top{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .cd-top .kicker{margin:0; color:#ff8b96}
+  .cd-flag{display:inline-flex; align-items:center; gap:6px; font-size:9.5px; font-weight:800; letter-spacing:.14em; color:#ff8b96}
+  .cd-flag:before{content:""; width:6px; height:6px; border-radius:50%; background:var(--red); box-shadow:0 0 8px rgba(255,45,63,.9); animation:dotPulse 1.8s infinite}
+  .cd-flag.hot{color:#ff5566; font-size:10.5px}
+  .cd-flag.hot:before{animation-duration:.75s}
+  .cd-time{display:flex; align-items:baseline; justify-content:center; font-size:clamp(38px,13.5vw,54px); font-weight:900; letter-spacing:.01em; line-height:1.04; color:#fff; font-variant-numeric:tabular-nums; margin:12px 0 2px}
+  .cd-time .sep{color:rgba(255,255,255,.26); margin:0 1px; font-weight:800}
+  .cd.urgent{border-color:rgba(255,45,63,.85); box-shadow:0 0 0 1px rgba(255,45,63,.22), 0 0 30px rgba(255,45,63,.22)}
+  .cd.urgent .cd-time{color:#ff3b4d; animation:urgentPulse 1s ease-in-out infinite}
+  @keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes urgentPulse{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.72; transform:scale(1.025)}}
+  /* ---- 🗓️ 게임 시작 예정 일시(2026-12-02e) ---- */
+  .sched{
+    position:relative; overflow:hidden;
+    border-color:rgba(255,45,63,.52);
+    background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.20), rgba(255,45,63,0) 70%), linear-gradient(180deg,#1b1013,#111114);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 12px 28px rgba(255,45,63,.10);
+  }
+  .sched .kicker{margin:0; color:#ff8b96}
+  .sched-when{margin-top:11px; font-size:clamp(23px,7.6vw,31px); font-weight:900; letter-spacing:-.025em; line-height:1.2; color:#fff; word-break:keep-all}
+  .sched-when b{color:#ffd0d5}
+  .sched-left{margin-top:9px; display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:99px;
+    font-size:12.5px; font-weight:800; color:#fff; background:rgba(255,45,63,.16); border:1px solid rgba(255,45,63,.45);
+    font-variant-numeric:tabular-nums}
+  .sched-left.soon{background:rgba(255,45,63,.28); border-color:rgba(255,45,63,.75)}
+  .sched-note{margin:9px 0 0; font-size:11.5px; color:var(--muted); line-height:1.55; word-break:keep-all}
+  html[data-theme="christmas"] .sched{border-color:rgba(62,207,142,.5); background:radial-gradient(120% 90% at 50% 0%, rgba(62,207,142,.20), rgba(62,207,142,0) 70%), linear-gradient(180deg,#0d1f16,#0c1c13)}
+  html[data-theme="christmas"] .sched .kicker{color:#9fe8bd}
+  html[data-theme="christmas"] .sched-when b{color:#c8f6da}
+  html[data-theme="christmas"] .sched-left{background:rgba(62,207,142,.16); border-color:rgba(62,207,142,.48)}
+  html[data-theme="neon"] .sched{border-color:rgba(0,229,255,.5); background:radial-gradient(120% 90% at 50% 0%, rgba(124,92,255,.26), rgba(124,92,255,0) 70%), linear-gradient(180deg,#0d1024,#0a0c1a)}
+  html[data-theme="neon"] .sched .kicker{color:#9df7ff}
+  html[data-theme="neon"] .sched-when b{color:#c8f9ff}
+  html[data-theme="neon"] .sched-left{background:rgba(0,229,255,.14); border-color:rgba(0,229,255,.5)}
+  /* ==== 2026-12-02d(bundle B): 🎨 테마 · 🔮 운세 · 🤝 초대 ==== */
+  /* 🎨 시즌·테마: data-theme 이 없으면(기본) 지금 디자인 그대로다. */
+  html[data-theme="christmas"]{
+    --bg:#06130c; --panel:#0c1c13; --panel2:#12261a; --line:#1e3a29; --line2:#2d5139;
+    --fg:#f2fbf5; --muted:#a3b9ab; --muted2:#78907f;
+    --red:#e63b45; --red-dark:#b21f2b; --green:#3ecf8e; --amber:#f2c14e;
+  }
+  html[data-theme="christmas"] body{
+    background:
+      radial-gradient(85% 48% at 50% -10%, rgba(62,207,142,.18), rgba(62,207,142,0) 62%),
+      radial-gradient(60% 34% at 92% 4%, rgba(230,59,69,.14), rgba(230,59,69,0) 66%),
+      var(--bg);
+  }
+  html[data-theme="christmas"] .brand .dot{background:var(--green); box-shadow:0 0 0 4px rgba(62,207,142,.16), 0 0 10px rgba(62,207,142,.75)}
+  html[data-theme="christmas"] .kicker{color:#8fe0b5}
+  html[data-theme="christmas"] .card{background:linear-gradient(180deg,rgba(18,38,26,.92),rgba(12,28,19,.96)); border-color:var(--line)}
+  html[data-theme="christmas"] .madeby{background:linear-gradient(135deg,rgba(62,207,142,.18),rgba(230,59,69,.10) 60%,rgba(255,255,255,.03)); border-color:rgba(62,207,142,.42)}
+  html[data-theme="christmas"] .madeby .mdot{background:var(--green); box-shadow:0 0 0 3px rgba(62,207,142,.14), 0 0 8px rgba(62,207,142,.8)}
+  html[data-theme="christmas"] .madeby .t{color:#9fe8bd}
+  html[data-theme="christmas"] .btn{background:linear-gradient(135deg,#e63b45,#c4202f 70%,#a81a28); box-shadow:0 0 0 1px rgba(62,207,142,.28), 0 10px 24px rgba(230,59,69,.20)}
+  html[data-theme="christmas"] .btn.ghost{background:rgba(62,207,142,.06); border-color:var(--line2)}
+  html[data-theme="christmas"] .notice{background:linear-gradient(135deg,rgba(62,207,142,.20),rgba(230,59,69,.10) 70%,rgba(255,255,255,.02)); border-color:rgba(62,207,142,.46)}
+  html[data-theme="christmas"] .notice .nk{color:#9fe8bd}
+  html[data-theme="christmas"] .rules li:before{background:rgba(62,207,142,.14); border-color:rgba(62,207,142,.5); color:#9fe8bd}
+  html[data-theme="christmas"] .agree.on{border-color:rgba(62,207,142,.55); background:rgba(62,207,142,.07)}
+  html[data-theme="christmas"] .odds{border-color:rgba(62,207,142,.45); background:radial-gradient(120% 90% at 50% 0%, rgba(62,207,142,.20), rgba(62,207,142,0) 68%), linear-gradient(180deg,#0d1f16,#0c1c13)}
+  html[data-theme="christmas"] .odds-num .u,html[data-theme="christmas"] .odds-cap{color:#9fe8bd}
+  html[data-theme="christmas"] .cd{border-color:rgba(230,59,69,.38); background:linear-gradient(180deg,#121b15,#0c1a11)}
+  html[data-theme="christmas"] .cd-flag,html[data-theme="christmas"] .cd-top .kicker{color:#9fe8bd}
+  html[data-theme="christmas"] .fortune{border-color:rgba(62,207,142,.45); background:linear-gradient(135deg,rgba(62,207,142,.16),rgba(230,59,69,.07) 70%,rgba(255,255,255,.02))}
+  html[data-theme="christmas"] .fortune .fk{color:#9fe8bd}
+  html[data-theme="christmas"] .sharecard .kicker{color:#9fe8bd}
+  html[data-theme="neon"]{
+    --bg:#05060f; --panel:#0a0c1a; --panel2:#10132a; --line:#1c2144; --line2:#2b3166;
+    --fg:#f1f6ff; --muted:#9aa7d8; --muted2:#6c78ad;
+    --red:#00e5ff; --red-dark:#00a6c4; --green:#7cff5c; --amber:#ff5cf0;
+  }
+  html[data-theme="neon"] body{
+    background:
+      radial-gradient(80% 46% at 50% -8%, rgba(124,92,255,.26), rgba(124,92,255,0) 62%),
+      radial-gradient(60% 36% at 96% 6%, rgba(255,92,240,.18), rgba(255,92,240,0) 64%),
+      var(--bg);
+  }
+  html[data-theme="neon"] .brand{color:#eafcff; text-shadow:0 0 14px rgba(0,229,255,.45)}
+  html[data-theme="neon"] .brand .dot{background:var(--red); box-shadow:0 0 0 4px rgba(0,229,255,.18), 0 0 12px rgba(0,229,255,.9)}
+  html[data-theme="neon"] .kicker{color:#7df9ff}
+  html[data-theme="neon"] .card{background:linear-gradient(180deg,rgba(16,19,42,.90),rgba(10,12,26,.96)); border-color:var(--line)}
+  html[data-theme="neon"] .madeby{background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(255,92,240,.12) 62%,rgba(124,92,255,.10)); border-color:rgba(0,229,255,.45); box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 18px rgba(0,229,255,.16)}
+  html[data-theme="neon"] .madeby .mdot{background:#ff5cf0; box-shadow:0 0 0 3px rgba(255,92,240,.16),0 0 10px rgba(255,92,240,.9)}
+  html[data-theme="neon"] .madeby .t{color:#9df7ff}
+  html[data-theme="neon"] .btn{background:linear-gradient(135deg,#00e5ff,#6f7bff 55%,#ff5cf0); color:#050512; font-weight:900; box-shadow:0 10px 26px rgba(0,229,255,.20)}
+  html[data-theme="neon"] .btn.ghost{background:rgba(0,229,255,.06); border-color:rgba(0,229,255,.35); color:#dffbff}
+  html[data-theme="neon"] .notice{border-color:rgba(255,92,240,.55); background:linear-gradient(135deg,rgba(255,92,240,.18),rgba(0,229,255,.10) 60%,rgba(255,255,255,.02)); box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px rgba(255,92,240,.14)}
+  html[data-theme="neon"] .notice .nk{color:#ff9df3}
+  html[data-theme="neon"] .rules li:before{background:rgba(0,229,255,.14); border-color:rgba(0,229,255,.5); color:#9df7ff}
+  html[data-theme="neon"] .agree.on{border-color:rgba(0,229,255,.55); background:rgba(0,229,255,.07)}
+  html[data-theme="neon"] .stats .stat,html[data-theme="neon"] .agree{background:rgba(16,19,42,.72)}
+  html[data-theme="neon"] .odds{border-color:rgba(0,229,255,.45); background:radial-gradient(120% 90% at 50% 0%, rgba(124,92,255,.26), rgba(124,92,255,0) 68%), linear-gradient(180deg,#0d1024,#0a0c1a)}
+  html[data-theme="neon"] .odds-num .u,html[data-theme="neon"] .odds-cap{color:#9df7ff}
+  html[data-theme="neon"] .bar i{background:linear-gradient(90deg,#00e5ff,#7cff5c)}
+  html[data-theme="neon"] .cd{border-color:rgba(0,229,255,.35); background:linear-gradient(180deg,#0c0f22,#0a0c1a)}
+  html[data-theme="neon"] .cd-flag,html[data-theme="neon"] .cd-top .kicker{color:#9df7ff}
+  html[data-theme="neon"] .cd.urgent{border-color:rgba(255,92,240,.85); box-shadow:0 0 0 1px rgba(255,92,240,.25),0 0 30px rgba(255,92,240,.25)}
+  html[data-theme="neon"] .cd.urgent .cd-time{color:#ff5cf0}
+  html[data-theme="neon"] .fortune{border-color:rgba(0,229,255,.45); background:linear-gradient(135deg,rgba(0,229,255,.12),rgba(255,92,240,.08) 70%,rgba(255,255,255,.02))}
+  html[data-theme="neon"] .fortune .fk{color:#9df7ff}
+  html[data-theme="neon"] .invite{background:rgba(16,19,42,.78); border-color:var(--line2)}
+  html[data-theme="neon"] .invite .invbar i{background:linear-gradient(90deg,#00e5ff,#ff5cf0)}
+  html[data-theme="neon"] .sharecard .kicker{color:#9df7ff}
+  /* ==== 2026-12-02i: 🌸🫧🔮🌅🤍 예쁜 신규 테마 5종 ==== */
+  /* 앞의 네 가지는 같은 뼈대를 쓰고 테마마다 색 변수만 바꾼다(본문 글자는 모두 4.5:1 이상 대비). */
+  html[data-theme="blossom"]{
+    --bg:#190b12; --panel:#231019; --panel2:#2c1621; --line:#3b2030; --line2:#502a3e;
+    --fg:#fdf1f5; --muted:#d3b0be; --muted2:#b28b9a;
+    --red:#ff8fba; --red-dark:#d94f7f; --green:#7ee2a6; --amber:#ffc46b; --blue:#9ec8ff;
+    --accent:#ff9dc3; --accent2:#f0679a;
+    --accent-soft:rgba(255,143,186,.15); --accent-line:rgba(255,143,186,.48); --accent-glow:rgba(255,143,186,.70);
+    --btn-grad:linear-gradient(135deg,#ef6f9e,#d23a67 60%,#b62d52); --btn-fg:#fff; --btn-mid:#d23a67;
+    --body-bg:radial-gradient(88% 50% at 50% -12%,rgba(255,143,186,.20),rgba(255,143,186,0) 64%),radial-gradient(56% 34% at 96% 4%,rgba(255,94,150,.13),rgba(255,94,150,0) 66%),#190b12;
+    --card-grad:linear-gradient(180deg,rgba(45,21,32,.92),rgba(30,13,20,.96)); --input-bg:#150a10;
+  }
+  html[data-theme="mint"]{
+    --bg:#04140f; --panel:#082019; --panel2:#0b2a21; --line:#123a2e; --line2:#1a5240;
+    --fg:#effcf7; --muted:#a7cdbf; --muted2:#7fa698;
+    --red:#3fe3b5; --red-dark:#11a983; --green:#5ef0b0; --amber:#ffd479; --blue:#7fd8ff;
+    --accent:#5cf2c6; --accent2:#1fc79b;
+    --accent-soft:rgba(63,227,181,.13); --accent-line:rgba(63,227,181,.45); --accent-glow:rgba(63,227,181,.65);
+    --btn-grad:linear-gradient(135deg,#4df0c4,#1fc79b 58%,#0daa83); --btn-fg:#03211a; --btn-mid:#1fc79b;
+    --body-bg:radial-gradient(90% 52% at 50% -14%,rgba(35,201,160,.22),rgba(35,201,160,0) 64%),radial-gradient(58% 34% at 98% 2%,rgba(64,190,255,.12),rgba(64,190,255,0) 66%),#04140f;
+    --card-grad:linear-gradient(180deg,rgba(9,36,28,.92),rgba(5,24,18,.96)); --input-bg:#03100c;
+  }
+  html[data-theme="violet"]{
+    --bg:#0c0719; --panel:#150f28; --panel2:#1c1534; --line:#2a2146; --line2:#3b2f61;
+    --fg:#f7f3ff; --muted:#b9abd9; --muted2:#9c8dbe;
+    --red:#b18bff; --red-dark:#7c4de0; --green:#7ee2a6; --amber:#ffd479; --blue:#9ec8ff;
+    --accent:#c3a4ff; --accent2:#8f5cff;
+    --accent-soft:rgba(160,120,255,.15); --accent-line:rgba(160,120,255,.50); --accent-glow:rgba(160,120,255,.70);
+    --btn-grad:linear-gradient(135deg,#a97cff,#8150e6 58%,#6a37cf); --btn-fg:#fff; --btn-mid:#8150e6;
+    --body-bg:radial-gradient(88% 50% at 50% -12%,rgba(140,92,255,.24),rgba(140,92,255,0) 64%),radial-gradient(56% 34% at 96% 4%,rgba(196,120,255,.14),rgba(196,120,255,0) 66%),#0c0719;
+    --card-grad:linear-gradient(180deg,rgba(28,21,50,.92),rgba(17,12,32,.96)); --input-bg:#0a0616;
+  }
+  html[data-theme="sunset"]{
+    --bg:#170c08; --panel:#221310; --panel2:#2c1a14; --line:#3d271c; --line2:#553825;
+    --fg:#fff5ee; --muted:#e0bda8; --muted2:#b8917a;
+    --red:#ff9a5c; --red-dark:#e2622d; --green:#8fe0a6; --amber:#ffcf6b; --blue:#9ec8ff;
+    --accent:#ffb072; --accent2:#ffcf6b;
+    --accent-soft:rgba(255,154,92,.15); --accent-line:rgba(255,154,92,.50); --accent-glow:rgba(255,154,92,.70);
+    --btn-grad:linear-gradient(135deg,#ffbd76,#f5824a 55%,#e2622d); --btn-fg:#2a1206; --btn-mid:#f5824a;
+    --body-bg:radial-gradient(90% 52% at 50% -12%,rgba(255,138,74,.22),rgba(255,138,74,0) 64%),radial-gradient(56% 34% at 94% 4%,rgba(255,196,84,.16),rgba(255,196,84,0) 64%),#170c08;
+    --card-grad:linear-gradient(180deg,rgba(44,26,20,.92),rgba(28,15,11,.96)); --input-bg:#130a06;
+  }
+  /* 위 네 테마 공통: 포인트 색만 갈아 끼운다. */
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) body{background:var(--body-bg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .card{background:var(--card-grad); border-color:var(--line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .brand .dot{background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft), 0 0 12px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby{background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.03)); border-color:var(--accent-line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby .mdot{background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft), 0 0 8px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .madeby .t,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .kicker,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .notice .nk,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sharecard .kicker{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .btn{background:var(--btn-grad); color:var(--btn-fg); box-shadow:0 10px 24px rgba(0,0,0,.26)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .btn.ghost{background:var(--accent-soft); border-color:var(--accent-line); color:var(--fg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .notice{background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.02) 70%); border-color:var(--accent-line); box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.18)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .rules li:before{background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree{background:rgba(0,0,0,.18)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree.on{border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree .req{color:var(--accent); border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .agree input:focus-visible ~ .box{outline:2px solid var(--accent-line); outline-offset:2px}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds{border-color:var(--accent-line); background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),rgba(0,0,0,0) 68%),var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds-num .u,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .odds-cap{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd{border-color:var(--accent-line); background:var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-flag,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-top .kicker{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd-flag:before{background:var(--accent); box-shadow:0 0 8px var(--accent-glow)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd.urgent{border-color:var(--accent-line); box-shadow:0 0 0 1px var(--accent-soft), 0 0 30px var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .cd.urgent .cd-time{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .fortune{border-color:var(--accent-line); background:linear-gradient(135deg,var(--accent-soft),rgba(255,255,255,.02) 70%)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .fortune .fk{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite{background:var(--panel2); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite .invbar i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .invite .inote b{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched{border-color:var(--accent-line); background:radial-gradient(120% 90% at 50% 0%,var(--accent-soft),rgba(0,0,0,0) 70%),var(--card-grad)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched .kicker,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched-when b{color:var(--accent)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sched-left{background:var(--accent-soft); border-color:var(--accent-line)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .capbox.hot{border-color:var(--accent-line); background:var(--accent-soft)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .capbox .capbar i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .flash{background:var(--accent-soft); border-color:var(--accent-line); color:var(--fg)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .code,
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .sharelink{background:rgba(255,255,255,.04); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .icobtn{background:rgba(255,255,255,.06); color:var(--fg); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) input{background:var(--input-bg); border-color:var(--line2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) input::placeholder{color:var(--muted2)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .bar{background:rgba(0,0,0,.35)}
+  html:is([data-theme="blossom"],[data-theme="mint"],[data-theme="violet"],[data-theme="sunset"]) .money{color:var(--amber)}
+  /* 🤍 미니멀 화이트: 밝은 아이보리 바탕 + 다크 텍스트 + 블루 포인트 */
+  html[data-theme="white"]{
+    --bg:#f6f5f1; --panel:#ffffff; --panel2:#f4f3ee; --line:#e5e3dc; --line2:#d3d0c7;
+    --fg:#15171c; --muted:#5c6270; --muted2:#646b78;
+    --red:#2563eb; --red-dark:#1d4ed8; --green:#15803d; --amber:#b45309; --blue:#2563eb;
+    --accent:#2563eb; --accent2:#1d4ed8; --strong:#15171c; --btn-mid:#2563eb; --btn-fg:#fff;
+    --pend:#b45309; --pend-fg:#8a3f06; --pend-line:rgba(180,83,9,.50); --pend-soft:rgba(245,158,11,.16); --pend-tag-fg:#fff;
+    color-scheme:light;
+  }
+  html[data-theme="white"] body{background:radial-gradient(70% 42% at 50% -8%,rgba(37,99,235,.10),rgba(37,99,235,0) 62%),radial-gradient(52% 30% at 100% 0%,rgba(15,23,42,.06),rgba(15,23,42,0) 62%),var(--bg)}
+  html[data-theme="white"] .brand{color:#111827}
+  html[data-theme="white"] .brand .dot{background:#2563eb; box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+  html[data-theme="white"] .madeby{background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(15,23,42,.04)); border-color:rgba(37,99,235,.28); box-shadow:none}
+  html[data-theme="white"] .madeby .mdot{background:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  html[data-theme="white"] .madeby .t{color:#2563eb}
+  html[data-theme="white"] .madeby b{color:#111827}
+  html[data-theme="white"] .kicker{color:#6b7280}
+  html[data-theme="white"] .card{background:#fff; border-color:var(--line); box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px rgba(16,24,40,.05)}
+  html[data-theme="white"] .btn{background:linear-gradient(135deg,#3b82f6,#2563eb 60%,#1d4ed8); color:#fff; box-shadow:0 10px 22px rgba(37,99,235,.22)}
+  html[data-theme="white"] .btn.ghost{background:#fff; border-color:var(--line2); color:#1f2937}
+  html[data-theme="white"] .btn.danger-ghost{border-color:rgba(220,38,38,.4); color:#b91c1c}
+  html[data-theme="white"] input{background:#fff; border-color:var(--line2); color:var(--fg)}
+  html[data-theme="white"] input::placeholder{color:#9ca3af}
+  html[data-theme="white"] input:focus{border-color:#2563eb}
+  html[data-theme="white"] .notice{background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(37,99,235,.02) 70%); border-color:rgba(37,99,235,.24); box-shadow:none}
+  html[data-theme="white"] .notice .nk{color:#2563eb}
+  html[data-theme="white"] .notice .nt{color:#111827}
+  html[data-theme="white"] .stats .stat{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .stat .v, html[data-theme="white"] .count.red{color:#111827}
+  html[data-theme="white"] .me .id, html[data-theme="white"] .hero .win{color:#111827}
+  html[data-theme="white"] .money{color:#b45309}
+  html[data-theme="white"] .rules{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .rules li{color:#374151}
+  html[data-theme="white"] .rules b{color:#111827}
+  html[data-theme="white"] .rules li:before{background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.34); color:#2563eb}
+  html[data-theme="white"] .agree{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .agree.on{border-color:rgba(37,99,235,.45); background:rgba(37,99,235,.05)}
+  html[data-theme="white"] .agree .txt{color:#1f2937}
+  html[data-theme="white"] .agree .box{background:#fff; border-color:#cbd5e1}
+  html[data-theme="white"] .agree .req{color:#2563eb; border-color:rgba(37,99,235,.28); background:rgba(37,99,235,.08)}
+  html[data-theme="white"] .code{background:#f8fafc; border-color:var(--line2); color:#111827}
+  html[data-theme="white"] .sharelink{background:#f8fafc; border-color:var(--line2); color:#374151}
+  html[data-theme="white"] .icobtn{background:#fff; border-color:var(--line2); color:#111827}
+  html[data-theme="white"] .odds{border-color:rgba(37,99,235,.26); background:radial-gradient(120% 90% at 50% 0%,rgba(37,99,235,.10),rgba(0,0,0,0) 68%),#fff; box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 24px rgba(16,24,40,.05)}
+  html[data-theme="white"] .odds-num, html[data-theme="white"] .odds-side .frac, html[data-theme="white"] .gauge-top b{color:#111827}
+  html[data-theme="white"] .odds-num .u, html[data-theme="white"] .odds-cap{color:#2563eb}
+  html[data-theme="white"] .bar{background:#eef1f5; border-color:var(--line2)}
+  html[data-theme="white"] .cd{border-color:rgba(37,99,235,.24); background:linear-gradient(180deg,#fff,#f8fafc)}
+  html[data-theme="white"] .cd-time{color:#111827}
+  html[data-theme="white"] .cd-time .sep{color:#cbd5e1}
+  html[data-theme="white"] .cd-flag, html[data-theme="white"] .cd-top .kicker{color:#2563eb}
+  html[data-theme="white"] .cd-flag:before{background:#2563eb; box-shadow:0 0 8px rgba(37,99,235,.6)}
+  html[data-theme="white"] .cd.urgent .cd-time{color:#dc2626}
+  html[data-theme="white"] .sched{border-color:rgba(37,99,235,.26); background:radial-gradient(120% 90% at 50% 0%,rgba(37,99,235,.10),rgba(0,0,0,0) 70%),#fff; box-shadow:none}
+  html[data-theme="white"] .sched .kicker{color:#2563eb}
+  html[data-theme="white"] .sched-when{color:#111827}
+  html[data-theme="white"] .sched-when b{color:#1d4ed8}
+  html[data-theme="white"] .sched-left{background:#eff6ff; border-color:rgba(37,99,235,.28); color:#1d4ed8}
+  html[data-theme="white"] .fortune{border-color:rgba(37,99,235,.22); background:linear-gradient(135deg,rgba(37,99,235,.08),rgba(255,255,255,.7))}
+  html[data-theme="white"] .fortune .fk{color:#2563eb}
+  html[data-theme="white"] .fortune .ft{color:#111827}
+  html[data-theme="white"] .invite{background:#f8fafc; border-color:var(--line2)}
+  html[data-theme="white"] .invite .ik{color:#374151}
+  html[data-theme="white"] .invite .iv{color:#111827}
+  html[data-theme="white"] .invite .inote b{color:#2563eb}
+  html[data-theme="white"] .invite .invbar{background:#eef1f5; border-color:var(--line2)}
+  html[data-theme="white"] .sharecard .kicker{color:#2563eb}
+  html[data-theme="white"] .invite.done{border-color:rgba(21,128,61,.26); background:rgba(21,128,61,.05)}
+  html[data-theme="white"] .invite.done .inote b{color:#15803d}
+  html[data-theme="white"]{--danger-text:#b91c1c; --ok-text:#15803d; --gold-text:#a16207}
+  html[data-theme="white"] .capbox{background:#f8fafc; border-color:var(--line2)}
+  html[data-theme="white"] .capbox.hot{border-color:rgba(220,38,38,.26); background:rgba(220,38,38,.05)}
+  html[data-theme="white"] .capbox .capbar i{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+  html[data-theme="white"] .capbox .capbar{background:#eef1f5}
+  html[data-theme="white"] .flash{background:rgba(220,38,38,.06); border-color:rgba(220,38,38,.24); color:#b91c1c}
+  html[data-theme="white"] .err{color:#dc2626}
+  html[data-theme="white"] .ok{color:#15803d}
+  html[data-theme="white"] .giveupbox{border-color:rgba(220,38,38,.28); background:rgba(220,38,38,.05)}
+  html[data-theme="white"] .giveupbox p{color:#b91c1c}
+  html[data-theme="white"] .result-hero{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .result-hero .handle{color:#111827}
+  html[data-theme="white"] .result-hero .state{color:#111827}
+  html[data-theme="white"] .result-hero .msg{color:#4b5563}
+  html[data-theme="white"] .result-hero .stamp{background:#f3f4f6}
+  html[data-theme="white"] .result-hero .stamp .v{color:#111827}
+  html[data-theme="white"] .result-hero.out{border-color:rgba(220,38,38,.34); background:radial-gradient(120% 80% at 50% 0%,rgba(220,38,38,.09),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.out .flag{color:#b91c1c; background:rgba(220,38,38,.08); border-color:rgba(220,38,38,.22)}
+  html[data-theme="white"] .result-hero.out .state{color:#dc2626}
+  html[data-theme="white"] .result-hero.out .msg{color:#4b5563}
+  html[data-theme="white"] .result-hero.out .stamp{border-color:rgba(220,38,38,.2)}
+  html[data-theme="white"] .result-hero.win{border-color:rgba(180,83,9,.3); background:radial-gradient(120% 80% at 50% 0%,rgba(217,119,6,.10),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.win .flag{color:#b45309; background:rgba(217,119,6,.10); border-color:rgba(180,83,9,.24)}
+  html[data-theme="white"] .result-hero.win .state{color:#b45309}
+  html[data-theme="white"] .result-hero.second{border-color:rgba(71,85,105,.28); background:radial-gradient(120% 80% at 50% 0%,rgba(71,85,105,.10),rgba(0,0,0,0) 72%),#fff; box-shadow:none}
+  html[data-theme="white"] .result-hero.second .flag{color:#334155; background:rgba(71,85,105,.10); border-color:rgba(71,85,105,.24)}
+  html[data-theme="white"] .result-hero.second .state{color:#334155}
+  html[data-theme="white"] .winner-box{background:#f8fafc; border-color:var(--line)}
+  html[data-theme="white"] .winner-box .n{color:#111827}
+  html[data-theme="white"] .winner-box .pr{color:#b45309}
+  html[data-theme="white"] .pill{color:#4b5563}
+  html[data-theme="white"] .pill.alive{color:#15803d; border-color:rgba(21,128,61,.28); background:rgba(21,128,61,.07)}
+  html[data-theme="white"] .pill.out{color:#b91c1c; border-color:rgba(220,38,38,.26); background:rgba(220,38,38,.06)}
+  html[data-theme="white"] .pill.win{color:#a16207; border-color:rgba(161,98,7,.28); background:rgba(217,119,6,.08)}
+  html[data-theme="white"] .pill.wait{color:#4b5563}
+  html[data-theme="white"] .pill.pending{color:#8a3f06; border-color:rgba(180,83,9,.46); background:rgba(245,158,11,.16)}
+  html[data-theme="white"] .pill.approved{color:#15803d; border-color:rgba(21,128,61,.34); background:rgba(21,128,61,.09)}
+  html[data-theme="white"] .pendinghero{background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(255,255,255,.65) 72%); box-shadow:0 0 0 3px rgba(245,158,11,.10)}
+  html[data-theme="white"] .pendinghero .phacct{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .confirmedbox .ctitle{color:#15803d}
+  html[data-theme="white"] .pill.run{color:#b91c1c; border-color:rgba(220,38,38,.28); background:rgba(220,38,38,.06)}
+  html[data-theme="white"] .pill.shieldp{color:#1d4ed8; border-color:rgba(37,99,235,.28); background:rgba(37,99,235,.08)}
+  html[data-theme="white"] .list li.roulette{background:rgba(217,119,6,.07); border-color:rgba(217,119,6,.26)}
+  html[data-theme="white"] .list li.shieldline{background:rgba(37,99,235,.05); border-color:rgba(37,99,235,.22)}
+  html[data-theme="white"] .list li.revived{background:rgba(21,128,61,.06); border-color:rgba(21,128,61,.24)}
+  html[data-theme="white"] .ev .rou{color:#a16207}
+  html[data-theme="white"] .ev .shg{color:#1d4ed8}
+  html[data-theme="white"] .ev .rev{color:#15803d}
+  html[data-theme="white"] .ev .revtag{color:#15803d; background:rgba(21,128,61,.08); border-color:rgba(21,128,61,.28)}
+  html[data-theme="white"] .ev .evtag.rou{color:#a16207; background:rgba(217,119,6,.10); border-color:rgba(217,119,6,.3)}
+  html[data-theme="white"] .ev .evtag.shg{color:#1d4ed8; background:rgba(37,99,235,.08); border-color:rgba(37,99,235,.26)}
+  html[data-theme="white"] .refnote{background:rgba(37,99,235,.07); border-color:rgba(37,99,235,.24); color:#1e40af}
+  html[data-theme="white"] .toast{background:#111827; border-color:#111827; color:#fff}
+  html[data-theme="white"] .verbar{background:#111827; border-color:#111827; color:#fff}
+  html[data-theme="white"] .buildtag{color:#9ca3af}
+  html[data-theme="white"] footer{color:#6b7280}
+  /* 🔮 오늘의 생존 운세 */
+  .fortune{margin-top:12px; padding:12px 14px; border-radius:13px; border:1px solid rgba(255,45,63,.32);
+    background:linear-gradient(135deg,rgba(255,45,63,.12),rgba(255,255,255,.02) 70%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .fortune .fk{font-size:10px; letter-spacing:.16em; font-weight:800; color:#ff8b96}
+  .fortune .ft{font-size:14.5px; font-weight:800; color:#fff; letter-spacing:-.01em; margin-top:5px; line-height:1.45; word-break:keep-all}
+  /* 🤝 내가 초대한 친구 */
+  .invite{margin-top:12px; padding:12px 14px; border-radius:13px; border:1px solid var(--line2); background:var(--panel2)}
+  .invite .irow{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .invite .ik{font-size:12.5px; font-weight:700; color:#d5d5dd}
+  .invite .iv{font-size:15px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums}
+  .invite .invbar{margin-top:9px; height:7px; border-radius:99px; background:#0b0b0e; border:1px solid var(--line2); overflow:hidden}
+  .invite .invbar i{display:block; height:100%; background:linear-gradient(90deg,#ff2d3f,#ff7b88)}
+  .invite .inote{font-size:11.5px; color:var(--muted2); margin-top:7px; line-height:1.55; word-break:keep-all}
+  .invite .inote b{color:#ff8b96}
+  .invite.done{border-color:rgba(47,191,113,.4); background:rgba(47,191,113,.07)}
+  .invite.done .inote b{color:#7ee2a6}
+  .invite.done .invbar i{background:linear-gradient(90deg,#2fbf71,#8fe07f)}
+  .sharelink{margin-top:10px; padding:10px 12px; border-radius:10px; background:#0b0b0e; border:1px dashed var(--line2);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; color:#cfcfd8; word-break:break-all}
+  .refnote{display:flex; gap:9px; align-items:flex-start; margin:0 0 12px; padding:11px 13px; border-radius:12px;
+    background:rgba(86,156,255,.09); border:1px solid rgba(86,156,255,.35); font-size:12.5px; color:#c9dcff; font-weight:600; line-height:1.5}
+  @media (prefers-reduced-motion: reduce){ .cd-flag:before, .cd.urgent .cd-time{animation:none} }
+  @media (max-width:360px){ .count{font-size:30px} }
+  /* ==== 2026-12-03a: ✊✌️🖐️ 생존자 2명 결승 가위바위보 · 🟢 현재 생존자 ==== */
+  .duel{position:relative; overflow:hidden; border-color:rgba(255,45,63,.55);
+    background:radial-gradient(120% 90% at 50% 0%, rgba(255,45,63,.22), rgba(255,45,63,0) 70%), linear-gradient(180deg,#1d1014,#111114);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 14px 30px rgba(255,45,63,.12)}
+  .duel .kicker{color:#ff8b96}
+  .duel-title{font-size:clamp(20px,6.4vw,25px); font-weight:900; letter-spacing:-.02em; line-height:1.25; margin:8px 0 0; color:#fff; word-break:keep-all}
+  .duel-sub{font-size:12.5px; color:var(--muted); margin:7px 0 0; line-height:1.6; word-break:keep-all}
+  .rpsgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:14px}
+  .rpsbtn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:88px; padding:10px 4px;
+    border-radius:14px; background:#0f0f13; border:1.5px solid var(--line2); color:#fff; font-family:inherit;
+    font-size:13px; font-weight:800; cursor:pointer; letter-spacing:-.01em}
+  .rpsbtn .em{font-size:27px; line-height:1}
+  .rpsbtn:active{transform:translateY(1px)}
+  .rpsbtn.sel{border-color:rgba(255,45,63,.85); background:rgba(255,45,63,.14); box-shadow:0 0 0 1px rgba(255,45,63,.30)}
+  .rpsbtn[disabled]{opacity:.55; cursor:default}
+  .rpsbtn[disabled].sel{opacity:1}
+  /* 선택 진행 상황(몇 명이 냈는지) — 발표 전에도 패는 절대 보여 주지 않는다 */
+  .rpsprog{margin-top:13px; padding:12px 14px; border-radius:13px; background:var(--panel2); border:1px solid var(--line2)}
+  .rpsprog .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .rpsprog .rk{font-size:10px; letter-spacing:.14em; font-weight:800; color:var(--muted2)}
+  .rpsprog .rn{font-size:13px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums}
+  .rpsprog .rn b{font-size:18px; font-weight:900; color:#ff8b96; margin-right:1px}
+  .rpsprog .rbar{margin-top:9px; height:8px; border-radius:99px; background:#0b0b0e; border:1px solid var(--line2); overflow:hidden}
+  .rpsprog .rbar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#ff2d3f,#ff7b88); transition:width .25s ease}
+  .rpsprog .rnote{font-size:11.5px; color:var(--muted2); margin-top:8px; line-height:1.55; word-break:keep-all}
+  .rpsprog.done{background:rgba(47,191,113,.08); border-color:rgba(47,191,113,.38)}
+  .rpsprog.done .rn b{color:#7ee2a6}
+  .rpsprog.done .rbar i{background:linear-gradient(90deg,#2fbf71,#8fe07f)}
+  .duelstate{margin-top:13px; padding:12px 14px; border-radius:13px; background:var(--panel2); border:1px solid var(--line2)}
+  .duelstate .k{font-size:10px; letter-spacing:.14em; font-weight:800; color:var(--muted2)}
+  .duelstate .v{font-size:14px; font-weight:800; margin-top:4px; color:#fff; line-height:1.5; word-break:keep-all}
+  .duelstate.wait .v{color:#ffd0d5}
+  .duelstate.ok .v{color:#7ee2a6}
+  .duelcd{display:flex; align-items:baseline; justify-content:center; font-size:clamp(30px,10.5vw,42px); font-weight:900;
+    color:#fff; font-variant-numeric:tabular-nums; margin:11px 0 2px; letter-spacing:.01em}
+  .duelcd .sep{color:rgba(255,255,255,.26); margin:0 1px}
+  .duel-cd-cap{text-align:center; font-size:10.5px; color:var(--muted2); font-weight:800; letter-spacing:.12em}
+  .tiebar{margin-top:11px; padding:10px 12px; border-radius:12px; font-size:12px; font-weight:700; color:#ffe1a3;
+    background:rgba(224,165,38,.10); border:1px solid rgba(224,165,38,.35); line-height:1.55; word-break:keep-all}
+  .survivors{margin-top:12px; display:flex; flex-wrap:wrap; gap:7px}
+  .survchip{display:inline-flex; align-items:center; gap:4px; padding:6px 11px; border-radius:99px; font-size:13px; font-weight:800;
+    color:#d8ffe6; background:rgba(47,191,113,.12); border:1px solid rgba(47,191,113,.45); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .survchip .at{color:#7ee2a6; font-weight:800}
+  .survchip.me{color:#fff; background:rgba(47,191,113,.26); border-color:rgba(47,191,113,.8)}
+  .survchip .metag{font-size:9.5px; font-weight:900; letter-spacing:.08em; color:#0b1a10; background:#7ee2a6; border-radius:99px; padding:1px 6px; margin-left:2px}
+  .duelresult{margin-top:12px; padding:14px; border-radius:14px;
+    background:linear-gradient(135deg,rgba(255,45,63,.14),rgba(255,255,255,.02)); border:1px solid rgba(255,45,63,.42)}
+  .duelresult .k{font-size:10px; letter-spacing:.14em; font-weight:800; color:#ff8b96}
+  .duelresult .line{font-size:14.5px; font-weight:800; color:#fff; margin-top:7px; line-height:1.55; word-break:keep-all}
+  .list li.rpsline{background:rgba(255,45,63,.06); border:1px solid rgba(255,45,63,.28); border-radius:12px; margin:8px 0; padding:11px 12px}
+  .list li.rpsline + li{border-top:0}
+  .ev .evtag.rps{color:#ffb3ba; background:rgba(255,45,63,.12); border:1px solid rgba(255,45,63,.42)}
+  html[data-theme="white"] .duel{background:linear-gradient(180deg,#fff,#f7f6f2); border-color:rgba(220,38,38,.40); box-shadow:0 12px 26px rgba(220,38,38,.08)}
+  html[data-theme="white"] .duel .kicker{color:#b91c1c}
+  html[data-theme="white"] .duel-title,html[data-theme="white"] .duelstate .v,html[data-theme="white"] .duelcd,
+  html[data-theme="white"] .duelresult .line{color:#161618}
+  html[data-theme="white"] .rpsbtn{background:#fff; border-color:#d8d4cc; color:#161618}
+  html[data-theme="white"] .rpsbtn.sel{border-color:#dc2626; background:rgba(220,38,38,.08)}
+  html[data-theme="white"] .duelstate{background:#f2f0ea; border-color:#ddd9d1}
+  html[data-theme="white"] .rpsprog{background:#f2f0ea; border-color:#ddd9d1}
+  html[data-theme="white"] .rpsprog .rn{color:#161618}
+  html[data-theme="white"] .rpsprog .rn b{color:#b91c1c}
+  html[data-theme="white"] .rpsprog .rbar{background:#e6e2da; border-color:#ddd9d1}
+  html[data-theme="white"] .rpsprog.done{background:rgba(22,163,74,.09); border-color:rgba(22,163,74,.35)}
+  html[data-theme="white"] .rpsprog.done .rn b{color:#15803d}
+  html[data-theme="white"] .duelstate.wait .v{color:#b91c1c}
+  html[data-theme="white"] .duelcd .sep{color:#c2bcb1}
+  html[data-theme="white"] .tieber{color:#92400e; background:rgba(217,119,6,.10); border-color:rgba(217,119,6,.32)}
+  html[data-theme="white"] .survchip{color:#0f5c37; background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.45)}
+  html[data-theme="white"] .survchip.me{color:#08411f; background:rgba(22,163,74,.18); border-color:rgba(22,163,74,.70)}
+  html[data-theme="white"] .duelresult{background:rgba(220,38,38,.05); border-color:rgba(220,38,38,.30)}
+  html[data-theme="white"] .duelresult .k{color:#b91c1c}
+  html[data-theme="white"] .list li.rpsline{background:rgba(220,38,38,.05); border-color:rgba(220,38,38,.22)}
+  html[data-theme="white"] .ev .evtag.rps{color:#b91c1c; background:rgba(220,38,38,.08); border-color:rgba(220,38,38,.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="brand"><span class="dot"></span>LAST<span class="thin">ONE</span></div>
+    <div class="hdr">
+      <button class="icobtn" id="shareTop" type="button" aria-label="게임 링크 공유하기" title="게임 링크 공유하기">🔗</button>
+      <div class="madeby" aria-label="만든 사람 강석"><span class="mdot" aria-hidden="true"></span><span class="t">Made by</span><b>강석</b></div>
+    </div>
+  </header>
+  <div class="tagline">마지막 한 명까지</div>
+  <div class="notice" id="noticeBanner" role="status" aria-live="polite" hidden>
+    <span class="nico" aria-hidden="true">📣</span>
+    <div style="min-width:0"><div class="nk">공지</div><div class="nt" id="noticeText"></div></div>
+  </div>
+  <main id="app" aria-live="polite"></main>
+  <footer>
+    LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
+    전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
+    상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-04b</span></div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  var API = "https://fkhibjkbzwjrrtdtxhqs.supabase.co/functions/v1/game-api";
+  var K_TOKEN = "lastone.token.v1";
+  var SHARE_URL = "https://j41945732-a11y.github.io/last-one/";
+  var SHARE_TITLE = "LAST ONE";
+  var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
+  // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
+  var BUILD = "2026-12-04b";
+
+  var S = {
+    state: null,
+    offset: 0,
+    token: null,
+    tick: null,
+    poll: null,
+    notice: "",
+    pending: false,
+    recoveryOpen: false,
+    myCodeOpen: false,
+    recoveryValue: "",
+    recoveryMsg: { type: "", text: "" },
+    joinError: "",
+    joinValue: "",
+    phoneValue: "",
+    agree: false,
+    claimError: "",
+    claimDone: false,
+    claimDraft: { real_name: "", bank_name: "", account_number: "" },
+    loadError: false,
+    // 🎨 관리자가 고른 테마(기본은 지금 디자인) · 🤝 초대 링크로 들어온 코드
+    theme: "default",
+    ref: "",
+    // 👀 방문 기록을 이미 보냈는지(최초 로드 1회만)
+    visitSent: false,
+    // 👀 방문 집계값(서버 응답) — 2026-12-02i 부터 참가자 화면에는 표시하지 않는다(집계는 계속).
+    visits: { total: null, mine: null },
+    // 이번 페이지 로드에 토큰이 있었는지 / 이번 로드의 방문이 내 계정으로 기록됐는지
+    bootHadToken: false,
+    ownVisitDone: false,
+    // 🏳️ 게임 포기하기: 0=버튼 · 1=정말 포기할지 확인 박스
+    giveUpStep: 0,
+    giveUpErr: "",
+    giveUpPending: false,
+    // ✊✌️🖐️ 결승 가위바위보 선택 전송 중 · 오류
+    rpsPending: false,
+    rpsZeroAt: 0,
+    rpsErr: ""
+  };
+
+  /* ---------- storage: localStorage + cookie ---------- */
+  function readCookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/[.$?*|{}()\[\]\\\/\+^]/g, "\\$&") + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function setCookie(name, value, days) {
+    var exp = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + "=" + encodeURIComponent(value) + "; path=/; max-age=" + (days * 86400) + "; expires=" + exp + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  }
+  function delCookie(name) {
+    document.cookie = name + "=; path=/; max-age=0; SameSite=Lax";
+  }
+  function getToken() {
+    var t = "";
+    try { t = localStorage.getItem(K_TOKEN) || ""; } catch (e) {}
+    if (!t) t = readCookie("lastone_token");
+    return t;
+  }
+  function saveToken(t) {
+    try { localStorage.setItem(K_TOKEN, t); } catch (e) {}
+    setCookie("lastone_token", t, 180);
+  }
+  function clearToken() {
+    try { localStorage.removeItem(K_TOKEN); } catch (e) {}
+    delCookie("lastone_token");
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  var KST_FMT;
+  function kst(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "-";
+    if (!KST_FMT) {
+      KST_FMT = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "2-digit", hour12: true
+      });
+    }
+    var p = {};
+    KST_FMT.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    var ampm = p.dayPeriod || (h < 12 ? "오전" : "오후");
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    if (!p.hour12 && h >= 12) h12 = h - 12 === 0 ? 12 : h - 12;
+    return p.year + "년 " + p.month + "월 " + p.day + "일 " + ampm + " " + h12 + "시 " + p.minute + "분";
+  }
+  function kstShort(iso) {
+    if (!iso) return "-";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "-";
+    var f = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+    var p = {};
+    f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    return p.month + "/" + p.day + " " + (p.dayPeriod || (h < 12 ? "오전" : "오후")) + " " + (h % 12 === 0 ? 12 : h % 12) + ":" + p.minute;
+  }
+  function nowServer() { return Date.now() + S.offset; }
+  function typingInApp() {
+    var a = document.activeElement, app = document.getElementById("app");
+    if (!(a && app && app.contains(a))) return false;
+    if (a.tagName === "TEXTAREA") return true;
+    if (a.tagName !== "INPUT") return false;
+    // 체크박스에 포커스가 있어도 폴링은 계속 돌아야 한다 (텍스트 입력 중에만 화면을 보류)
+    var t = (a.type || "text").toLowerCase();
+    return t !== "checkbox" && t !== "radio" && t !== "button" && t !== "submit";
+  }
+
+  function api(action, body) {
+    var opts = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ action: action }, body || {})) };
+    if (S.token) opts.headers["x-participant-token"] = S.token;
+    return fetch(API, opts).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: "bad_response" }; }).then(function (j) {
+        j._status = r.status; return j;
+      });
+    });
+  }
+  function fetchState() {
+    var headers = {};
+    if (S.token) headers["x-participant-token"] = S.token;
+    return fetch(API + "?action=state&_=" + Date.now(), { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("state failed");
+        if (j.server_now) S.offset = new Date(j.server_now).getTime() - Date.now();
+        var hadToken = !!S.token;
+        if (hadToken && !j.me) {
+          // stored token is no longer valid (reset / removed participant)
+          clearToken();
+          S.token = null;
+          // 토큰이 무효였으므로 이번 로드의 방문은 아직 내 계정에 기록되지 않았다.
+          // (복구 코드로 불러오면 그때 본인 방문으로 한 번 더 잡아 준다)
+          S.bootHadToken = false;
+          S.ownVisitDone = false;
+          S.notice = "저장된 참가 정보를 찾을 수 없습니다. 다시 참가하거나 복구 코드로 불러와 주세요.";
+        }
+        S.state = j;
+        applyTheme(j.game && j.game.theme);
+        applyNotice(j);
+        applyPrize(j);
+        maybeAttributeVisit(j);
+        return j;
+      });
+  }
+
+  /* ---------- 🎨 시즌 · 테마 ---------- */
+  // 관리자가 고른 테마를 화면 전체에 적용한다. 'default' 면 지금 디자인 그대로(속성 없음).
+  // 2026-12-02i: 🌸 blossom · 🫧 mint · 🔮 violet · 🌅 sunset · 🤍 white 추가.
+  var THEME_SURFACE = {
+    default: "#08080a", christmas: "#06130c", neon: "#05060f",
+    blossom: "#190b12", mint: "#04140f", violet: "#0c0719", sunset: "#170c08", white: "#f6f5f1"
+  };
+  function applyTheme(theme) {
+    var t = THEME_SURFACE[theme] ? theme : "default";
+    if (S.theme === t) return;
+    S.theme = t;
+    var el = document.documentElement;
+    if (t === "default") el.removeAttribute("data-theme");
+    else el.setAttribute("data-theme", t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_SURFACE[t]);
+  }
+
+  /* ---------- 🗓️ 게임 시작 예정 일시 ---------- */
+  // 관리자가 정한 '시작 예정'(game.scheduled_start_at)을 모집 중 화면에 크게 보여 준다.
+  // null 이면 아무 것도 그리지 않는다(지금처럼 깔끔).
+  var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  function schedParts(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var f = new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", month: "numeric", day: "numeric", weekday: "short",
+      hour: "numeric", minute: "2-digit", hour12: true
+    });
+    var p = {};
+    f.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10);
+    if (isNaN(h)) h = 0;
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var ampm = p.dayPeriod || (h < 12 ? "오전" : "오후");
+    // 분이 00이면 '오후 8시', 아니면 '오후 8:00'
+    var time = p.minute === "00" ? ampm + " " + h12 + "시" : ampm + " " + h12 + ":" + p.minute;
+    var wd = p.weekday ? p.weekday.replace(/^[^가-힣]*/, "") : WEEKDAYS[d.getDay()];
+    return { date: p.month + "월 " + p.day + "일 (" + wd + ")", time: time, at: d.getTime() };
+  }
+  function remainLabel(ms) {
+    if (!(ms > 0)) return { text: "⏰ 예정 시각이 지났습니다", soon: true };
+    var totalMin = Math.floor(ms / 60000);
+    if (totalMin < 1) return { text: "⏰ 곧 시작합니다", soon: true };
+    var h = Math.floor(totalMin / 60), m = totalMin % 60;
+    var left = h > 0 ? "약 " + h + "시간 " + m + "분" : "약 " + m + "분";
+    return { text: "⏳ 시작까지 " + left + " 남음", soon: totalMin <= 30 };
+  }
+  function scheduleBlock(st) {
+    var g = st && st.game ? st.game : null;
+    if (!g || g.status !== "recruiting" || !g.scheduled_start_at) return "";
+    var p = schedParts(g.scheduled_start_at);
+    if (!p) return "";
+    var r = remainLabel(p.at - nowServer());
+    return '<section class="card sched" id="schedCard" aria-label="게임 시작 예정">' +
+      '<div class="kicker">🗓️ 게임 시작 예정</div>' +
+      '<div class="sched-when">' + esc(p.date) + ' <b>' + esc(p.time) + '</b></div>' +
+      '<div class="sched-left' + (r.soon ? ' soon' : '') + '" id="schedLeft">' + esc(r.text) + '</div>' +
+      '<p class="sched-note">정확한 시작은 관리자가 누르는 순간이며, 이 시각은 안내용입니다.</p>' +
+      '</section>';
+  }
+
+  /* ---------- 🔮 오늘의 생존 운세 ---------- */
+  // 서버(game_fortune_pool)와 같은 24종. 서버가 배정한 값이 없는 기존 참가자는
+  // 아이디 해시로 고정 선택해서, 폰을 바꾸거나 복구코드로 다시 들어와도 같은 문구가 보인다.
+  var FORTUNES = [
+    "오늘 끝까지 갈 관상 (생존운 94%)",
+    "중간에 룰렛만 조심하면 1등각 (생존운 88%)",
+    "초반엔 조용히, 후반엔 화려하게 (생존운 91%)",
+    "탈락 추첨기가 오늘은 그대를 피해갑니다 (생존운 86%)",
+    "방패 하나만 있으면 우승까지 무난 (생존운 83%)",
+    "3라운드 고비만 넘기면 결승이 보입니다 (생존운 79%)",
+    "운세 최상. 다만 자만은 금물 (생존운 97%)",
+    "친구 초대하면 운이 두 배로 트입니다 (생존운 81%)",
+    "오늘은 뽑기 운이 강합니다 (생존운 90%)",
+    "느긋하게 기다리면 살아남습니다 (생존운 85%)",
+    "탈락 위기 한 번, 방패로 무사히 (생존운 76%)",
+    "마지막 한 명은 그대의 자리 (생존운 93%)",
+    "오늘의 키워드는 인내 (생존운 84%)",
+    "숨만 쉬어도 살아남는 날 (생존운 89%)",
+    "룰렛은 피하고 복구코드는 챙기세요 (생존운 72%)",
+    "초반 탈락 위험 있으나 막판 역전 (생존운 68%)",
+    "2등도 상금입니다. 나쁘지 않아요 (생존운 80%)",
+    "오늘 생존운 상승세, 놓치지 마세요 (생존운 92%)",
+    "탈락 발표 직전엔 심장 조심 (생존운 87%)",
+    "끝까지 살아남는 사람은 따로 있습니다 (생존운 95%)",
+    "친구 2명만 부르면 방패가 따라옵니다 (생존운 82%)",
+    "오늘은 재수가 아니라 실력으로 (생존운 77%)",
+    "새벽 감성으로 보면 우승 확정 (생존운 99%)",
+    "지금 이 순간 생존운 최고조 (생존운 96%)"
+  ];
+  function fortuneOf(me) {
+    if (!me) return "";
+    var v = me.fortune_text ? String(me.fortune_text) : "";
+    if (v) return v;
+    var s = String(me.username || "");
+    var h = 7;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003;
+    return FORTUNES[h % FORTUNES.length];
+  }
+  function fortuneBlock(me) {
+    var text = fortuneOf(me);
+    if (!text) return "";
+    return '<div class="fortune"><div class="fk">🔮 오늘의 생존 운세</div><div class="ft">' + esc(text) + '</div></div>';
+  }
+
+  /* ---------- 🤝 내가 초대한 친구 ---------- */
+  function inviteBlock(me, game) {
+    if (!me || !me.invite_code) return "";
+    var n = Number(me.invited_count || 0);
+    var done = !!me.invite_shield_granted || n >= 2;
+    var recruiting = !game || game.status === "recruiting";
+    var pct = Math.min(100, Math.round((Math.min(n, 2) / 2) * 100));
+    var note = done
+      ? '<b>🛡️ 초대 보너스 방패 지급 완료!</b> ' + (recruiting
+        ? '게임이 시작되면 이 방패가 탈락 1회를 막아 줍니다.'
+        : '이번 판에서 이 방패가 탈락 1회를 막아 줍니다.')
+      : (recruiting
+        ? '2명 채우면 <b>🛡️ 생존 방패 자동 지급!</b> (' + n + '/2)'
+        : '게임이 시작되어 새 초대는 집계되지 않습니다. (' + n + '/2)');
+    return '<div class="invite' + (done ? " done" : "") + '">' +
+      '<div class="irow"><span class="ik">🤝 내가 초대한 친구</span><span class="iv">' + n + '명</span></div>' +
+      '<div class="invbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="inote">' + note + '</div>' +
+      '</div>';
+  }
+
+  // 내 초대 링크: 참가자마다 고정 코드(?ref=)를 붙인다. 아직 참가 전(관전)이면 기본 주소.
+  function myLink() {
+    var code = (S.state && S.state.me && S.state.me.invite_code) || "";
+    return code ? SHARE_URL + "?ref=" + encodeURIComponent(code) : SHARE_URL;
+  }
+
+  // 주소창의 ?ref=초대코드를 읽어 둔다(참가 요청에 실어 보낸다).
+  function readRef() {
+    try {
+      var m = (location.search || "").match(/[?&]ref=([^&]+)/);
+      return m ? decodeURIComponent(m[1]).replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 16) : "";
+    } catch (e) { return ""; }
+  }
+
+  // 관리자 한 줄 공지: game.notice_text 가 있을 때만 제목 아래 배너로 보여 준다.
+  // 참가자가 쓴 문자가 그대로 들어올 수 있으므로 innerHTML 이 아니라 textContent 로만 넣는다(XSS 방지).
+  function applyNotice(st) {
+    var box = document.getElementById("noticeBanner");
+    var text = document.getElementById("noticeText");
+    if (!box || !text) return;
+    var v = st && st.game && st.game.notice_text ? String(st.game.notice_text) : "";
+    v = v.replace(/\s+/g, " ").trim();
+    if (text.textContent !== v) text.textContent = v;
+    box.hidden = !v;
+  }
+
+  // 이번 판 상금 문구(관리자가 바꾼 값, 기본 '5,000원'). 화면 곳곳과 푸터가 같은 값을 쓴다.
+  function prizeTextOf(st) {
+    var v = st && st.game ? st.game.prize_text : "";
+    return v ? String(v) : "5,000원";
+  }
+
+  function applyPrize(st) {
+    var el = document.getElementById("footPrize");
+    if (!el) return;
+    var v = prizeTextOf(st).replace(/\s+/g, " ").trim();
+    if (el.textContent !== v) el.textContent = v;
+  }
+
+  /* ---------- 💰 참가비 · 입금 계좌 안내 (2026-12-04a) ---------- */
+  // 관리자가 last-admin 에서 바꾼 참가비·계좌·안내 문구를 그대로 읽어 화면에 보여 준다.
+  // 아직 관리자가 계좌를 넣지 않았으면 안내 박스는 참가비 줄만 보여 준다.
+  function feeTextOf(st) {
+    var v = st && st.game ? st.game.entry_fee_text : "";
+    return v ? String(v) : "500원";
+  }
+
+  function payInfoOf(st) {
+    var g = (st && st.game) || {};
+    return {
+      fee: feeTextOf(st),
+      bank: g.payment_bank ? String(g.payment_bank) : "",
+      account: g.payment_account ? String(g.payment_account) : "",
+      holder: g.payment_holder ? String(g.payment_holder) : "",
+      note: g.payment_note ? String(g.payment_note) : ""
+    };
+  }
+
+  // mode: "join"(참가 전 안내) | "pending"(입금 확인 대기) | "done"(참가 확정)
+  function paymentBlock(st, mode) {
+    var p = payInfoOf(st);
+    var pending = mode === "pending";
+    var head = pending ? "⏳ 입금 확인 대기 중" : (mode === "done" ? "✅ 참가 확정 · 참가비" : "💰 참가비");
+    return '<div class="capbox' + (pending ? ' hot' : '') + '">' +
+      '<div class="capline"><span>' + esc(head) + '</span><span style="color:var(--strong)">' + esc(p.fee) + '</span></div>' +
+      (pending ? '<p class="note" style="margin:8px 0 0">참가비를 아래 계좌로 입금하시면 관리자 확인 후 <strong style="color:var(--strong)">참가가 확정</strong>됩니다. (보통 순서대로 확인합니다)</p>' : '') +
+      (mode === "join" ? '<p class="note" style="margin:8px 0 0">참가 신청 후 <strong style="color:var(--strong)">참가비를 입금</strong>하면 관리자 확인 후 참가가 확정됩니다.</p>' : '') +
+      payAccountRows(st) +
+      (p.note ? '<p class="note" style="margin:8px 0 0">' + esc(p.note) + '</p>' : '') +
+      '</div>';
+  }
+
+  // 입금 계좌 · 예금주 + 계좌번호 복사 버튼 (참가 안내와 입금 대기 안내가 같이 쓴다)
+  function payAccountRows(st) {
+    var p = payInfoOf(st);
+    var rows = "";
+    if (!p.bank && !p.account) return rows;
+    rows += '<div class="row between" style="margin-top:8px;gap:10px"><span class="note">입금 계좌</span>' +
+      '<span style="font-weight:800;text-align:right">' + esc((p.bank ? p.bank + " " : "") + p.account) + '</span></div>';
+    if (p.holder) {
+      rows += '<div class="row between" style="margin-top:4px;gap:10px"><span class="note">예금주</span><span style="font-weight:800">' + esc(p.holder) + '</span></div>';
+    }
+    rows += '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:40px;margin-top:10px">계좌번호 복사</button>' +
+      '<div class="ok" id="copyAccountMsg"></div>';
+    return rows;
+  }
+
+  // ⏳ 입금 확인 대기 — 카드 맨 위에 크게. "참가 확정 전"임을 한눈에 알리고 입금 계좌를 바로 보여 준다.
+  function pendingHero(st) {
+    var p = payInfoOf(st);
+    var hasAcct = !!(p.bank || p.account);
+    var acct = "";
+    if (hasAcct) {
+      acct = '<div class="phacct">' +
+        '<div class="k">입금 계좌</div>' +
+        '<div class="v">' + (p.bank ? '<span class="bank">' + esc(p.bank) + '</span>' : '') + esc(p.account || "") + '</div>' +
+        (p.holder ? '<div class="note" style="margin-top:4px">예금주 <strong style="color:var(--strong)">' + esc(p.holder) + '</strong></div>' : '') +
+        '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:42px;margin-top:9px">계좌번호 복사</button>' +
+        '<div class="ok" id="copyAccountMsg"></div>' +
+        '</div>';
+    }
+    return '<div class="pendinghero" id="pendingHero" role="status">' +
+      '<span class="phtag">입금 확인 대기</span>' +
+      '<div class="phtitle">⏳ 아직 참가 확정 전이에요</div>' +
+      '<p class="phdesc">참가 신청만 접수된 상태입니다. 참가비 <b>' + esc(p.fee) + '</b>' +
+      (hasAcct ? '를 아래 계좌로 입금하면' : '를 입금하면') +
+      ' 관리자가 확인한 뒤 <b>참가가 확정</b>됩니다.</p>' +
+      acct +
+      '<p class="phnote">' + (p.note ? esc(p.note) + ' ' : '') + '입금이 확인되면 이 화면이 자동으로 바뀝니다.</p>' +
+      '</div>';
+  }
+
+  // ✅ 입금 확인까지 끝난 참가 확정 안내
+  function confirmedBox() {
+    return '<div class="confirmedbox" id="confirmedBox">' +
+      '<p class="ctitle">✅ 참가 확정 · 입금 확인 완료</p>' +
+      '<p class="cdesc">참가자 명단에 들어갔습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</p></div>';
+  }
+
+  /* ---------- rendering ---------- */
+  function statusPill(status) {
+    if (status === "alive") return '<span class="pill alive">🟢 생존 중</span>';
+    if (status === "eliminated") return '<span class="pill out">🔴 탈락</span>';
+    if (status === "winner") return '<span class="pill win">🏆 우승</span>';
+    return '<span class="pill wait">⏳ 참가 대기</span>';
+  }
+  // 내 상태 배지 — 입금 확인 전(pending)과 참가 확정(approved)을 색부터 다르게 보여 준다.
+  function myStatusPill(me) {
+    if (!me) return "";
+    if (me.status === "waiting") {
+      return me.payment_status === "pending"
+        ? '<span class="pill pending">⏳ 입금 확인 대기</span>'
+        : '<span class="pill approved">✅ 참가 확정</span>';
+    }
+    return statusPill(me.status);
+  }
+  function meCard(me, game) {
+    if (!me) return "";
+    var shields = Number(me.shield_count || 0);
+    var waiting = me.status === "waiting";
+    var pending = waiting && me.payment_status === "pending";
+    var right = (shields > 0 ? '<span class="pill shieldp">🛡️ 방패 ' + shields + '개 보유</span>' : '') +
+      (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : myStatusPill(me));
+    var extra = "";
+    if (me.status === "eliminated" && me.eliminated_at) {
+      extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:var(--danger-text)">' + esc(kst(me.eliminated_at)) + '</strong></div>';
+    } else if (me.status === "alive") {
+      extra = '<div class="divider"></div><div class="note">아직 살아 있습니다. 탈락 발표는 정해진 시간에 자동으로 이뤄집니다.' +
+        (shields > 0 ? ' 방패가 있으면 다음 탈락 1회를 막아 줍니다.' : '') + '</div>';
+    } else if (me.status === "winner") {
+      extra = '<div class="divider"></div><div class="note">최종 우승자입니다. 아래에서 상금 수령 정보를 확인해 주세요.</div>';
+    } else if (waiting && !pending) {
+      extra = confirmedBox();
+    }
+    return '<section class="card"><div class="kicker">내 상태</div>' +
+      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
+      (pending ? pendingHero(S.state) : '') +
+      fortuneBlock(me) + inviteBlock(me, game) +
+      extra + myCodeDetails(me) + giveUpBlock(me, game) + '</section>';
+  }
+
+  function meInfoCard(me) {
+    if (!me) return "";
+    var pend = me.status === "waiting" && me.payment_status === "pending";
+    var gameOver = !!(S.state && S.state.game && S.state.game.status === "finished");
+    return '<section class="card"><div class="kicker">내 참가 정보</div>' +
+      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + myStatusPill(me) + '</div>' +
+      (pend && !gameOver ? pendingHero(S.state) : '') +
+      (pend && gameOver ? '<p class="note" style="margin:10px 0 0">이번 판에는 입금 확인 전이어서 참가자로 집계되지 않았습니다.</p>' : '') +
+      fortuneBlock(me) + myCodeDetails(me) + '</section>';
+  }
+
+  // 항상 보이는 '내 복구 코드 상세보기' (접고 펼 수 있음)
+  function myCodeDetails(me) {
+    var code = me && me.recovery_code ? me.recovery_code : "";
+    var inner = code
+      ? '<div class="code" id="myCodeValue" style="margin-top:8px">' + esc(code) + '</div>' +
+        '<button class="btn ghost mini" id="copyMyCode" type="button" style="width:100%;min-height:44px;margin-top:10px">복사하기</button>' +
+        '<div class="ok" id="myCodeMsg"></div>'
+      : '<p class="note" style="margin:8px 0 0">이 참가 정보에는 복구 코드가 저장되어 있지 않습니다. 관리자에게 문의해 주세요.</p>';
+    return '<details class="rec" id="myCodeBox"' + (S.myCodeOpen ? ' open' : '') + '>' +
+      '<summary>내 복구 코드 상세보기</summary>' +
+      '<div style="margin-top:10px">' +
+      '<p class="note" style="margin:0 0 2px">다른 기기에서 접속했거나 브라우저 저장 정보가 지워져도, 이 코드를 입력하면 내 참가 상태를 그대로 불러옵니다. 이 화면은 언제든 다시 열어 볼 수 있습니다.</p>' +
+      inner + '</div></details>';
+  }
+  // 🏳️ 게임 포기하기 — 게임 진행 중이고 내가 생존(alive)일 때만 보인다.
+  // 실수 방지를 위해 2단계(버튼 → 정말 포기할지 확인 박스)로 확인한다.
+  function giveUpBlock(me, game) {
+    if (!me || !game || game.status !== "running" || me.status !== "alive") return "";
+    if (S.giveUpStep === 1) {
+      return '<div class="giveupbox" id="giveUpBox">' +
+        '<p>정말 게임을 포기하시겠습니까?<br>포기하면 즉시 탈락 처리되며 되돌릴 수 없습니다.</p>' +
+        '<div class="grid2" style="margin-top:12px">' +
+        '<button class="btn mini" id="giveUpYes" type="button" style="width:100%;min-height:44px">포기하기</button>' +
+        '<button class="btn ghost mini" id="giveUpNo" type="button" style="width:100%;min-height:44px">취소</button>' +
+        '</div>' +
+        (S.giveUpErr ? '<div class="err">' + esc(S.giveUpErr) + '</div>' : '') +
+        '</div>';
+    }
+    return '<div class="giveup" id="giveUpWrap">' +
+      '<button class="btn danger-ghost mini" id="giveUpBtn" type="button" style="width:100%;min-height:44px">🏳️ 게임 포기하기</button>' +
+      '</div>';
+  }
+
+  function recoveryBlock() {
+    var m = S.recoveryMsg;
+    return '<details class="rec"' + (S.recoveryOpen ? " open" : "") + ' id="recBox">' +
+      '<summary>복구 코드로 참가 상태 불러오기</summary>' +
+      '<div style="margin-top:10px">' +
+      '<p class="note" style="margin:0 0 8px">다른 기기에서 접속했거나 브라우저 저장 정보가 지워졌다면, 참가할 때 받은 복구 코드(예: LAST-AB12-CD34)를 입력해 주세요.</p>' +
+      '<input id="recInput" value="' + esc(S.recoveryValue) + '" placeholder="LAST-0000-0000" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<button class="btn ghost mini" id="recBtn" style="width:100%;min-height:44px">불러오기</button>' +
+      '<button class="btn ghost mini" id="recCancel" style="width:100%;min-height:44px">닫기</button>' +
+      '</div>' +
+      (m.text ? '<div class="' + (m.type === "ok" ? "ok" : "err") + '">' + esc(m.text) + '</div>' : "") +
+      '</div></details>';
+  }
+
+  // 게임 진행 방식 — 처음 보는 친구도 5초에 이해하는 4줄 요약
+  function rulesBlock(prize, st) {
+    var p = prize ? String(prize) : "5,000원";
+    var split = !!(st && st.game && st.game.prize_mode === "split");
+    var note = (st && st.game && st.game.prize_split_note) || "1등 70% · 2등 30%";
+    var last = split
+      ? '<li><b>최종 우승</b> 마지막까지 살아남은 <b>2명</b>이 <b>1등·2등</b> · 상금 <b class="prize">' + esc(p) + '</b>를 나눔 (' + esc(note) + ') · 계좌 입력은 1·2등만</li>'
+      : '<li><b>최종 우승</b> 마지막까지 살아남은 <b>최후의 1명</b>에게 상금 <b class="prize">' + esc(p) + '</b> · 계좌 입력은 우승자만</li>';
+    return '<div class="rules" role="region" aria-label="게임 진행 방식">' +
+      '<div class="rt">게임 진행 방식</div>' +
+      '<ol>' +
+      '<li><b>참가</b> 인스타그램 아이디와 전화번호(중복 방지용, 비공개)로 <b>1인 1회</b> 참가</li>' +
+      '<li><b>참가비</b> <b class="prize">' + esc(feeTextOf(st)) + '</b> 입금 후 관리자 확인으로 참가 확정 · 미입금은 참가 불가</li>' +
+      '<li><b>자동 탈락</b> 시작 후 <b>정해진 간격</b>마다 무작위로 자동 탈락 · 창을 닫아도 진행</li>' +
+      '<li><b>생존 확인</b> 다시 들어오면 내 생존·탈락 상태 바로 확인 · 복구 코드로도 불러오기</li>' +
+      '<li><b>결승 가위바위보</b> 마지막 <b>2명</b>이 남으면 자동 탈락이 멈추고 ✌️✊🖐️ 대결 · 두 사람 모두 내면 <b>30분 뒤</b> 발표 · 비기면 재대결(<b>15분 뒤</b>)</li>' +
+      last +
+      '</ol></div>';
+  }
+
+  // 체크 + 아이디 + 전화번호가 모두 채워져야 참가 가능(선착순 마감이면 체크해도 불가)
+  function joinCapacity(st) {
+    var max = st && st.game && st.game.max_participants != null ? Number(st.game.max_participants) : null;
+    // 💰 입금 대기(pending)도 자리를 잡고 있으므로 정원 계산에는 등록 전체(joined_total)를 쓴다.
+    var n = st && st.stats ? Number(st.stats.joined_total != null ? st.stats.joined_total : (st.stats.total || 0)) : 0;
+    var full = max != null && n >= max;
+    return { max: max, n: n, full: full, left: max == null ? null : Math.max(0, max - n) };
+  }
+
+  function canJoin() {
+    if (!S.agree || !String(S.joinValue || "").trim() || !String(S.phoneValue || "").trim()) return false;
+    if (S.state && joinCapacity(S.state).full) return false;
+    return true;
+  }
+
+  function viewJoin(st) {
+    var err = S.joinError ? '<div class="err">' + esc(S.joinError) + '</div>' : "";
+    var cap = joinCapacity(st);
+    var open = canJoin();
+    var hint = cap.full
+      ? '선착순 ' + cap.max + '명이 모두 찼습니다. 참가가 마감되었습니다.'
+      : (cap.max != null ? '선착순 ' + cap.max + '명 마감 · ' + cap.left + '자리 남았습니다. 체크하고 아이디·전화번호를 입력하면 참가할 수 있습니다.' : '체크하고 아이디·전화번호를 모두 입력하면 참가할 수 있습니다.');
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      refNote() +
+      scheduleBlock(st) +
+      '<section class="card">' +
+      '<div class="kicker">참가자 모집 중</div>' +
+      '<div class="h">LAST ONE에 참가하기</div>' +
+      '<p class="sub">인스타그램 아이디와 전화번호(중복 참가 방지용, 비공개)로 1인 1회 참가합니다.</p>' +
+      rulesBlock(prizeTextOf(st), st) +
+      paymentBlock(st, "join") +
+      '<form id="joinForm" style="margin-top:2px">' +
+      '<label class="agree' + (S.agree ? ' on' : '') + '" id="agreeLabel">' +
+      '<input type="checkbox" id="agreeCheck"' + (S.agree ? ' checked' : '') + ' aria-label="위 게임 진행 방식을 확인했습니다">' +
+      '<span class="box" aria-hidden="true"></span>' +
+      '<span class="txt">위 게임 진행 방식을 확인했습니다</span>' +
+      '<span class="req">필수</span>' +
+      '</label>' +
+      '<input id="joinInput" value="' + esc(S.joinValue) + '" placeholder="@ 인스타그램 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="인스타그램 아이디" style="margin-top:12px"' + (cap.full ? ' disabled' : '') + '>' +
+      '<input id="phoneInput" type="tel" inputmode="numeric" value="' + esc(S.phoneValue) + '" placeholder="전화번호 (예: 010-1234-5678)" autocomplete="tel" spellcheck="false" maxlength="20" aria-label="전화번호" style="margin-top:10px"' + (cap.full ? ' disabled' : '') + '>' +
+      '<p class="note" style="margin:8px 2px 0">전화번호는 1인 1회 참가 확인에만 쓰이고, <strong style="color:var(--strong)">다른 참가자에게 공개되지 않습니다.</strong></p>' +
+      '<button class="btn" id="joinBtn" type="submit" style="margin-top:12px"' + (open ? '' : ' disabled') + '>' + (cap.full ? '참가 마감' : '참가하기') + '</button>' +
+      '<p class="note" id="agreeHint"' + (cap.full ? ' style="margin:8px 0 0;text-align:center;color:var(--danger-text)"' : ' style="margin:8px 0 0;text-align:center' + (open ? ';display:none' : '') + '"') + '>' + esc(hint) + '</p>' +
+      '</form>' + err + '</section>' +
+      '<section class="card"><div class="row between"><div class="h" style="margin:0">현재 참가자</div><div class="pill ' + (cap.full ? 'out' : 'wait') + '">' + st.stats.total + (cap.max != null ? ' / ' + cap.max : '') + '명</div></div>' +
+      (Number(st.stats.pending || 0) > 0
+        ? '<p class="note" style="margin:8px 2px 0">⏳ 입금 확인 대기 <strong style="color:var(--strong)">' + Number(st.stats.pending) + '명</strong> — 관리자 확인이 끝나면 참가자로 집계됩니다.</p>'
+        : '') +
+      (cap.max == null
+        ? '<p class="note" style="margin:8px 2px 0">인원 수만 표시됩니다. <strong style="color:var(--strong)">참가자 아이디는 공개되지 않습니다.</strong></p>'
+        : '<div class="capbox' + (cap.full || cap.left <= 3 ? ' hot' : '') + '">' +
+            '<div class="capline"><span>' + (cap.full ? '선착순 마감 완료' : '선착순 ' + cap.max + '명 모집') + '</span>' +
+            '<span style="color:' + (cap.full ? 'var(--danger-text)' : 'var(--strong)') + '">' + cap.n + ' / ' + cap.max + '명' + (cap.full ? ' · 마감!' : (cap.left <= 3 ? ' · 마감 임박!' : '')) + '</span></div>' +
+            '<div class="capbar"><i style="width:' + Math.min(100, Math.round((cap.n / cap.max) * 100)) + '%"></i></div>' +
+            (cap.full
+              ? '<p class="note" style="margin:8px 0 0;color:var(--danger-text)">정원이 다 차서 더 이상 참가할 수 없습니다. 이미 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p>'
+              : '<p class="note" style="margin:8px 0 0">' + cap.left + '자리 남았습니다.' + (cap.left <= 3 ? ' <strong style="color:var(--danger-text)">마감 임박!</strong>' : '') + '</p>') +
+          '</div>') +
+      '<div class="divider"></div>' +
+      '<p class="note" style="margin:0 0 2px">친구에게 링크를 보내 함께 참가해 보세요.</p>' +
+      shareButtons() +
+      '</section>' +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  // 친구 초대 링크(?ref=)로 들어온 사람에게만 보이는 안내
+  function refNote() {
+    if (!S.ref || (S.state && S.state.me)) return "";
+    return '<div class="refnote"><span aria-hidden="true">🤝</span><div>친구의 초대 링크로 접속했습니다. 아래에서 참가하면 초대한 친구의 카운트가 올라가고, 2명이 모이면 그 친구가 생존 방패를 받습니다.</div></div>';
+  }
+
+  function viewWaiting(st) {
+    var pending = !!(st.me && st.me.payment_status === "pending");
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "") +
+      scheduleBlock(st) +
+      meCard(st.me, st.game) +
+      shareCard() +
+      '<section class="card"><div class="kicker">' + (pending ? '입금 확인 전' : '참가자 모집 중') + '</div>' +
+      '<div class="count" style="font-size:26px;letter-spacing:-.01em">' + (pending ? '아직 참가 확정 전이에요' : '게임 시작 대기 중') + '</div>' +
+      '<p class="sub" style="margin-top:6px">' + (pending
+        ? '입금이 확인되면 자동으로 <strong style="color:var(--strong)">참가 확정</strong>으로 바뀌고, 그때부터 참가자로 집계됩니다. 관리자가 게임을 시작하면 정해진 간격마다 무작위로 자동 탈락합니다.'
+        : '아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:var(--strong)">정해진 간격마다 무작위로</strong> 자동 탈락합니다.') + '</p>' +
+      '<div class="divider"></div>' +
+      '<div class="row between"><span class="note">' + (pending ? '현재 확정 참가자' : '현재 참가자') + '</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명' +
+        (Number(st.stats.pending || 0) > 0 ? ' <span class="note" style="font-weight:600">+ 입금 대기 ' + Number(st.stats.pending) + '명</span>' : '') + '</span></div>' +
+      '<div class="row between" style="margin-top:10px"><span class="note">💰 이번 판 참가비</span><span style="font-weight:800">' + esc(feeTextOf(st)) + '</span></div>' +
+      '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
+      '<p class="note" style="margin:4px 0 0">' + (st.game && st.game.prize_mode === "split"
+        ? '1·2등 나누기 · ' + esc((st.game && st.game.prize_split_note) || "1등 70% · 2등 30%")
+        : '1등 독식 · 우승자 전액') + '</p>' +
+      '</section>' +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function recoveryCard() {
+    return '<section class="card" style="border-color:rgba(255,45,63,.4)">' +
+      '<div class="kicker" style="color:var(--danger-text)">참가 완료</div>' +
+      '<div class="h">이 복구 코드를 꼭 저장해 두세요</div>' +
+      '<p class="sub">브라우저 저장 정보가 지워지거나 다른 기기에서 접속할 때 필요합니다.</p>' +
+      '<div class="code" id="myCode" style="margin-top:12px">' + esc(S.echoCode) + '</div>' +
+      '<div class="grid2" style="margin-top:10px">' +
+      '<button class="btn ghost mini" id="copyCode" style="width:100%;min-height:44px">복사하기</button>' +
+      '<button class="btn ghost mini" id="hideCode" style="width:100%;min-height:44px">닫기</button>' +
+      '</div><div class="ok" id="copyMsg"></div>' +
+      '<p class="note" style="margin-top:10px">닫아도 <strong style="color:var(--strong)">내 복구 코드 상세보기</strong>에서 언제든 다시 볼 수 있습니다.</p></section>';
+  }
+
+  function countdownCard(st) {
+    var target = st.game.next_elimination_at ? new Date(st.game.next_elimination_at).getTime() : 0;
+    var left = Math.max(0, target - nowServer());
+    var h = Math.floor(left / 3600000);
+    var m = Math.floor((left % 3600000) / 60000);
+    var s = Math.floor((left % 60000) / 1000);
+    var overdue = target && left <= 0;
+    var urgent = !!target && !overdue && left <= 60000;
+    if (!target) {
+      return '<section class="card cd" id="cdCard">' +
+        '<div class="cd-top"><div class="kicker">다음 탈락까지</div><span class="cd-flag">LIVE</span></div>' +
+        '<div class="cd-time" style="font-size:clamp(22px,7vw,26px)">시간 계산 중…</div>' +
+        '<p class="sub" style="margin-top:8px">서버가 다음 탈락 시각을 정하면 여기에 남은 시간이 표시됩니다.</p>' +
+        '</section>';
+    }
+    return '<section class="card cd' + (urgent ? ' urgent' : '') + '" id="cdCard">' +
+      '<div class="cd-top"><div class="kicker">다음 탈락까지</div>' +
+      '<span class="cd-flag' + (urgent ? ' hot' : '') + '" id="cdFlag">' + (urgent ? '곧 발표!' : 'LIVE') + '</span></div>' +
+      (overdue
+        ? '<div class="cd-time" style="font-size:clamp(22px,7vw,26px)">탈락 처리 중…</div><p class="sub" style="margin-top:8px">잠시 후 결과가 반영됩니다.</p>'
+        : '<div class="cd-time" id="cdBig" role="timer" aria-live="off" aria-label="다음 탈락까지 남은 시간">' +
+            '<span id="cdHGrp"' + (h ? '' : ' style="display:none"') + '><span id="cdH">' + pad(h) + '</span><span class="sep">:</span></span>' +
+            '<span id="cdM">' + pad(m) + '</span><span class="sep">:</span><span id="cdS">' + pad(s) + '</span></div>' +
+          '<p class="sub" style="margin-top:8px">서버 시간 기준입니다. 창을 닫아도 탈락은 자동으로 진행됩니다.</p>') +
+      '</section>';
+  }
+
+  /* ---------- 진행 중: 실시간 생존 확률 ---------- */
+  function pctText(v) { return v % 1 === 0 ? String(v) : v.toFixed(1); }
+  function aliveCount(st) { return Math.max(0, Number((st && st.stats && st.stats.alive) || 0)); }
+  // 최종 우승 확률 = 1 / 생존자 수 (12명 → 8.3%)
+  function winOdds(alive) { return alive > 1 ? Math.round((100 / alive) * 10) / 10 : (alive === 1 ? 100 : 0); }
+  // 이번 라운드 생존 확률 = (생존자-1) / 생존자 (매 라운드 최소 1명 탈락 기준)
+  function roundOdds(alive) { return alive > 1 ? Math.round(((alive - 1) / alive) * 1000) / 10 : 100; }
+
+  function oddsCard(st) {
+    var alive = aliveCount(st);
+    var win = winOdds(alive);
+    var survive = roundOdds(alive);
+    var tone = survive >= 80 ? "" : (survive >= 50 ? " warn" : " danger");
+    var out = !!(st.me && st.me.status === "eliminated");
+    return '<section class="card odds" id="oddsCard" aria-label="실시간 생존 확률">' +
+      '<div class="row between"><div class="kicker">⚡ 실시간 생존 확률</div>' +
+      (alive ? '<span class="pill run">생존자 ' + alive + '명</span>' : '') + '</div>' +
+      '<div class="odds-main"><div>' +
+      '<div class="odds-num"><span id="oddsWin">' + pctText(win) + '</span><span class="u">%</span></div>' +
+      '<div class="odds-cap">최종 우승 확률</div></div>' +
+      '<div class="odds-side">' + (alive
+        ? '<div class="frac">1 / ' + alive + '</div><div class="fl">생존자 중 1명</div>'
+        : '<div class="fl">집계 중</div>') + '</div></div>' +
+      '<div class="gauge"><div class="gauge-top"><span>이번 라운드 생존 확률</span><b id="oddsRound">' + pctText(survive) + '%</b></div>' +
+      '<div class="bar' + tone + '" role="img" aria-label="이번 라운드 생존 확률 ' + pctText(survive) + '퍼센트"><i id="oddsBar" style="width:' + survive + '%"></i></div></div>' +
+      '<p class="note" style="margin:10px 0 0">' + (alive > 1
+        ? '매 라운드 최소 1명이 자동으로 탈락합니다. 남은 인원이 줄수록 우승 확률은 오르고, 한 라운드를 버틸 확률은 낮아집니다.'
+        : '생존자가 1명이면 우승이 확정됩니다.') +
+      (out ? ' <strong style="color:var(--danger-text)">내 탈락 후 남은 참가자 기준입니다.</strong>' : '') + '</p>' +
+      '</section>';
+  }
+
+  function statsCard(st) {
+    var split = !!(st.game && st.game.prize_mode === "split");
+    var note = (st.game && st.game.prize_split_note) || "1등 70% · 2등 30%";
+    return '<section class="card"><div class="kicker">생존 현황</div><div class="stats">' +
+      '<div class="stat"><div class="k">전체 참가자</div><div class="v">' + st.stats.total + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">현재 생존자</div><div class="v">' + st.stats.alive + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">탈락자</div><div class="v">' + st.stats.eliminated + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">생존률</div><div class="v">' + (st.stats.survival_rate % 1 === 0 ? st.stats.survival_rate : st.stats.survival_rate.toFixed(1)) + '<small>%</small></div></div>' +
+      '</div>' +
+      '<div class="divider"></div>' +
+      '<div class="row between"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
+      '<p class="note" style="margin:4px 0 0">' + (split ? '1·2등 나누기 · ' + esc(note) : '1등 독식 · 우승자 전액') + '</p>' +
+      '</section>';
+  }
+
+  function eventsCard(st) {
+    var title = '<div class="h">탈락 · 부활 기록</div>';
+    if (!st.events.length) return '<section class="card">' + title + '<p class="note" style="margin:8px 0 0">아직 탈락자가 없습니다.</p></section>';
+    var items = st.events.map(function (e) {
+      if (e.type === "rps") {
+        return '<li class="rpsline"><span class="ev"><span class="evtag rps">결승</span>' +
+          '<span class="name">' + esc(e.note || "결승 가위바위보가 진행 중입니다.") + '</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
+      if (e.type === "revived") {
+        return '<li class="revived"><span class="ev"><span class="revtag">🔄 부활</span>' +
+          '<span class="name rev">@' + esc(e.username) + '</span> <span class="rev">패자부활전으로 부활했습니다!</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
+      if (e.type === "shield_granted") {
+        return '<li class="shieldline"><span class="ev"><span class="evtag shg">🛡️ 방패</span>' +
+          '<span class="name">@' + esc(e.username || "") + '</span> <span class="shg">님이 생존 방패를 얻었습니다!</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
+      if (e.type === "shield_blocked") {
+        return '<li class="shieldline"><span class="ev"><span class="evtag shg">🛡️ 방어</span>' +
+          '<span class="name">@' + esc(e.username || "") + '</span> <span class="shg">님이 방패로 탈락을 방어했습니다!</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
+      if (e.type === "roulette") {
+        return '<li class="roulette"><span class="ev"><span class="evtag rou">🎡 룰렛</span>' +
+          '<span class="rou">' + esc(e.note || "결과가 나왔습니다") + '</span></span>' +
+          '<span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+      }
+      var label = e.type === "winner" ? "🏆" : (e.note ? "🏳️" : "☠️");
+      var text = e.type === "winner"
+        ? '<span class="name">@' + esc(e.username) + '</span> 최종 우승했습니다.'
+        : (e.note
+            ? '<span class="name">' + esc(e.note) + '</span>'
+            : '<span class="name">@' + esc(e.username) + '</span> 탈락했습니다.');
+      return '<li><span class="ev">' + label + ' ' + text + '</span><span class="when">' + esc(kstShort(e.occurred_at)) + '</span></li>';
+    }).join("");
+    return '<section class="card">' + title + '<ul class="list events" style="margin-top:4px">' + items + '</ul></section>';
+  }
+
+  /* ---------- ✊✌️🖐️ 결승 가위바위보 (2026-12-03a) ---------- */
+  var RPS_LABEL = { rock: "바위", scissors: "가위", paper: "보" };
+  var RPS_EMOJI = { rock: "✊", scissors: "✌️", paper: "🖐️" };
+  var RPS_ORDER = ["scissors", "rock", "paper"];
+  function duelOf(st) { return (st && st.rps && st.rps.active) ? st.rps : null; }
+
+  // 몇 명이 선택을 마쳤는지(0~2) — '누가 무엇을 냈는지'는 발표 전까지 어떤 화면에도 없다.
+  function rpsPickedCount(r) {
+    if (!r) return null;
+    if (r.phase === "locked") return 2;
+    if (typeof r.picked_count === "number") return Math.max(0, Math.min(2, r.picked_count));
+    if (r.me && r.me.finalist) return (r.me.picked ? 1 : 0) + (r.opponent_picked ? 1 : 0);
+    return null;
+  }
+
+  // 선택 진행 막대 — 친구들(탈락자·방문자) 화면에서도 "몇 명이 골랐는지"만 크게 보여 준다.
+  function rpsProgress(r) {
+    var done = rpsPickedCount(r);
+    var mins = r.reveal_minutes || (r.round > 1 ? 15 : 30);
+    if (done === null) {
+      return '<div class="rpsprog"><div class="row"><div class="rk">선택 진행</div>' +
+        '<div class="rn">두 사람이 고르는 중…</div></div>' +
+        '<div class="rnote">두 명 모두 고르면 <b>' + mins + '분</b> 결과 발표 타이머가 시작됩니다.</div></div>';
+    }
+    var full = done >= 2;
+    return '<div class="rpsprog' + (full ? " done" : "") + '">' +
+      '<div class="row"><div class="rk">선택 진행</div>' +
+      '<div class="rn"><b>' + done + '</b>/2명 선택 완료</div></div>' +
+      '<div class="rbar"><i style="width:' + (done * 50) + '%"></i></div>' +
+      '<div class="rnote">' + (full
+        ? '두 사람 모두 선택을 마쳤습니다. 결과는 발표 시각에 모두에게 공개됩니다.'
+        : '두 명 모두 고르면 <b>' + mins + '분</b> 결과 발표 타이머가 시작됩니다.') + '</div></div>';
+  }
+
+  // 결과 발표까지 큰 카운트다운(분:초) + 발표 예정 시각 — 생존자·탈락자·방문자 모두 같은 크기로 본다.
+  function rpsCountdownBlock(r) {
+    return '<div class="duel-cd-cap" style="margin-top:16px">결과 발표까지 (분 : 초)</div>' +
+      '<div class="duelcd" id="duelCd" role="timer" aria-live="off" aria-label="결과 발표까지 남은 시간">' +
+      '<span id="rpsM">--</span><span class="sep">:</span><span id="rpsS">--</span></div>' +
+      '<p class="duel-sub" style="text-align:center"><b style="color:var(--strong)">' + esc(kst(r.reveal_at)) + '</b> 발표 · 서버 시간 기준</p>';
+  }
+
+  // 생존자 2명 결승 카드 — 본인 화면에만 선택 버튼 3개가 나온다.
+  //   상대가 무엇을 냈는지는 발표 전까지 서버도 보내지 않는다(냈는지 여부만).
+  function duelCard(st) {
+    var r = st.rps;
+    if (!r || !r.active) return "";
+    var me = r.me || null;
+    var finalist = !!(me && me.finalist);
+    var locked = r.phase === "locked";
+    var picked = !!(me && me.picked);
+    var myLabel = picked && me.choice ? RPS_EMOJI[me.choice] + " " + RPS_LABEL[me.choice] : "";
+
+    var head = '<section class="card duel" id="duelCard">' +
+      '<div class="row between"><div class="kicker" style="margin:0">✊✌️🖐️ 결승 가위바위보</div>' +
+      '<span class="pill run">' + (r.round > 1 ? "재대결 " + r.round + "라운드" : "결승 1라운드") + '</span></div>' +
+      '<div class="duel-title">생존자 2명의 결승전</div>';
+
+    var body = "";
+    if (!finalist) {
+      // 친구들(탈락자·방문자) 화면 — 선택 버튼은 없지만 진행 상황과 발표 타이머는 생존자와 똑같이 크게 보여 준다.
+      body += rpsProgress(r);
+      if (locked) {
+        body += rpsCountdownBlock(r) +
+          '<p class="duel-sub" style="text-align:center">두 사람이 낸 패는 발표 시각에 모두에게 공개됩니다.</p>';
+      } else {
+        body += '<div class="duelstate wait"><div class="k">진행 상황</div>' +
+          '<div class="v">결승 가위바위보 진행 중 (생존 2명)</div>' +
+          '<p class="duel-sub" style="margin:6px 0 0">마지막 두 명이 ✌️ 가위 · ✊ 바위 · 🖐️ 보로 우승자를 정합니다.</p></div>';
+      }
+      if (r.tie) {
+        body += '<div class="tieber">🤝 비겼습니다! 두 사람이 다시 선택하면 ' + (r.reveal_minutes || 15) + '분 뒤에 결과가 발표됩니다.</div>';
+      }
+    } else if (locked) {
+      body += '<p class="duel-sub">두 사람 모두 선택을 마쳤습니다. 결과는 정해진 시각에 자동으로 발표됩니다.</p>' +
+        (myLabel ? '<div class="duelstate ok"><div class="k">내가 낸 것</div><div class="v">' + esc(myLabel) + ' · 선택 완료!</div></div>' : "") +
+        rpsCountdownBlock(r);
+    } else {
+      body += '<p class="duel-sub">' + (picked
+        ? "선택 완료! 상대방 선택을 기다리는 중입니다."
+        : "셋 중 하나를 고르면 바로 확정됩니다. 한 번 내면 바꿀 수 없어요.") + '</p>' +
+        rpsProgress(r) +
+        '<div class="rpsgrid" id="rpsGrid">' +
+        RPS_ORDER.map(function (c) {
+          var sel = picked && me.choice === c;
+          return '<button class="rpsbtn' + (sel ? " sel" : "") + '" data-rps="' + c + '" type="button"' +
+            (picked || S.rpsPending ? " disabled" : "") + ' aria-label="' + RPS_LABEL[c] + '">' +
+            '<span class="em" aria-hidden="true">' + RPS_EMOJI[c] + '</span><span>' + RPS_LABEL[c] + '</span></button>';
+        }).join("") + '</div>' +
+        (picked
+          ? '<div class="duelstate ok"><div class="k">내가 낸 것</div><div class="v">' + esc(myLabel) + ' · 선택 완료!</div></div>' +
+            '<div class="duelstate wait" style="margin-top:9px"><div class="k">상대방</div><div class="v">선택 대기 중…</div>' +
+            '<p class="duel-sub" style="margin:6px 0 0">상대가 고르면 자동으로 결과 발표 시간이 정해집니다 (1판은 30분, 재대결은 15분 뒤).</p></div>'
+          : (r.opponent_picked
+            ? '<div class="duelstate wait"><div class="k">상대방</div><div class="v">이미 선택을 마쳤습니다</div>' +
+              '<p class="duel-sub" style="margin:6px 0 0">내가 고르면 바로 결과 발표 시간이 정해집니다 (1판은 30분, 재대결은 15분 뒤).</p></div>'
+            : '')) +
+        (r.tie ? '<div class="tieber">🤝 비겼습니다! 재대결입니다. 둘 다 선택하면 ' + (r.reveal_minutes || 15) + '분 뒤에 결과가 발표됩니다.</div>' : "");
+    }
+
+    var err = S.rpsErr ? '<div class="err">' + esc(S.rpsErr) + '</div>' : "";
+    return head + body + err + '</section>';
+  }
+
+  // 🟢 현재 생존자 목록 — 진행 중에만 서버가 내려 준다(아이디만, 전화번호·토큰 없음).
+  function survivorsCard(st) {
+    var list = (st && st.survivors) || [];
+    if (!list.length) return "";
+    var meName = st.me && st.me.username ? String(st.me.username).toLowerCase() : "";
+    var chips = list.map(function (u) {
+      var isMe = meName && String(u).toLowerCase() === meName;
+      return '<span class="survchip' + (isMe ? " me" : "") + '"><span aria-hidden="true">🟢</span>' +
+        '<span class="at">@</span>' + esc(u) + (isMe ? '<span class="metag">나</span>' : "") + '</span>';
+    }).join("");
+    var duel = !!(st.rps && st.rps.active);
+    return '<section class="card" id="survivorsCard">' +
+      '<div class="row between"><div class="kicker" style="margin:0">🟢 현재 생존자</div>' +
+      '<span class="pill alive">' + list.length + '명</span></div>' +
+      '<div class="survivors">' + chips + '</div>' +
+      '<p class="note" style="margin:10px 0 0">' + (duel
+        ? '마지막 <strong style="color:var(--strong)">2명</strong>이 가위바위보로 우승자를 정합니다.'
+        : '지금 살아남은 참가자입니다. 탈락이 나올 때마다 자동으로 갱신됩니다.') + '</p>' +
+      '</section>';
+  }
+
+  // 종료 화면: 마지막 가위바위보 대결 결과 카드
+  function duelResultCard(st) {
+    var r = st.rps;
+    if (!r || !r.last_result) return "";
+    return '<section class="card duelresult" id="duelResultCard">' +
+      '<div class="k">✊✌️🖐️ 결승 가위바위보 결과' + (r.round > 0 ? " · " + r.round + "라운드" : "") + '</div>' +
+      '<div class="line">' + esc(r.last_result) + '</div>' +
+      (r.last_revealed_at ? '<div class="note" style="margin-top:9px">발표 ' + esc(kst(r.last_revealed_at)) + '</div>' : "") +
+      '</section>';
+  }
+
+  function viewRunning(st) {
+    var duel = duelOf(st);
+    // 입금 확인 전인데 게임이 시작된 경우, 진행 화면보다 내 상태(입금 대기)를 먼저 보여 준다.
+    var pendingMe = !!(st.me && st.me.payment_status === "pending");
+    return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "") +
+      (pendingMe ? meCard(st.me, st.game) : '') +
+      (duel ? duelCard(st) : (oddsCard(st) + countdownCard(st))) +
+      survivorsCard(st) +
+      (st.me && !pendingMe ? meCard(st.me, st.game) : (st.me ? '' : noticeVisitor(st))) +
+      statsCard(st) +
+      eventsCard(st) +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  function noticeVisitor(st) {
+    return '<section class="card"><div class="h">참가하지 않은 상태로 보고 있습니다</div>' +
+      '<p class="note" style="margin:6px 0 0">이미 참가가 마감되어 새로 참가할 수 없습니다. 전에 참가했다면 아래 복구 코드로 내 상태를 불러올 수 있어요.</p></section>';
+  }
+
+  function claimCard(st) {
+    var me = st.me;
+    if (!me) return "";
+    var isWinner = !!(me.is_winner || me.status === "winner");
+    var rank = isWinner ? 1 : (Number(me.final_rank) === 2 ? 2 : 0);
+    if (!rank) return "";
+    var split = !!(st.game && st.game.prize_mode === "split");
+    var note = (st.game && st.game.prize_split_note) || "1등 70% · 2등 30%";
+    var paid = !!me.claim_paid;
+    if (me.claim_submitted || S.claimDone) {
+      return '<section class="card" style="border-color:rgba(47,191,113,.35)">' +
+        '<div class="kicker" style="color:var(--ok-text)">계좌 정보 제출 완료</div>' +
+        '<div class="h">' + (rank === 2 ? '2등 ' : '') + '상금 수령 정보가 접수되었습니다</div>' +
+        '<p class="note" style="margin:6px 0 0">관리자가 확인한 뒤 상금 ' + esc(prizeTextOf(st)) + (rank === 2 ? ' 중 2등 몫' : '') +
+        ' 지급을 진행합니다. ' +
+        (paid ? '<strong style="color:var(--ok-text)">지급 완료</strong>로 표시되어 있습니다.' : '지급이 끝나면 이 화면에 표시됩니다.') +
+        '</p>' + (split && rank === 2 ? '<p class="note" style="margin:6px 0 0">분배: ' + esc(note) + '</p>' : '') + '</section>';
+    }
+    var bank = ["국민은행", "신한은행", "우리은행", "하나은행", "농협은행", "기업은행", "카카오뱅크", "토스뱅크", "케이뱅크", "SC제일은행", "부산은행", "대구은행", "경남은행", "광주은행", "전북은행", "제주은행", "수협은행", "새마을금고", "우체국", "카카오뱅크(증권)"];
+    return '<section class="card" style="border-color:rgba(224,165,38,.4)">' +
+      '<div class="kicker" style="color:var(--gold-text)">상금 수령 정보 · ' + (rank === 2 ? '2등' : '1등') + '</div>' +
+      '<div class="h">' + (rank === 2 ? '2등 상금 받을 계좌를 입력해 주세요' : '상금 받을 계좌를 입력해 주세요') + '</div>' +
+      '<p class="sub">' + esc('상금 ' + prizeTextOf(st) + (split && rank === 2 ? ' 중 2등 몫(' + note + ')' : '') + ' 지급을 위해 계좌 정보를 입력해 주세요.') + '</p>' +
+      '<form id="claimForm" style="margin-top:12px">' +
+      '<label class="f" for="rname">실명</label><input id="rname" value="' + esc(S.claimDraft.real_name) + '" autocomplete="name" placeholder="예: 홍길동" maxlength="30">' +
+      '<label class="f" for="bank">은행명</label><input id="bank" value="' + esc(S.claimDraft.bank_name) + '" list="bankList" placeholder="예: 국민은행" maxlength="20" autocomplete="off">' +
+      '<datalist id="bankList">' + bank.map(function (b) { return '<option value="' + b + '">'; }).join("") + '</datalist>' +
+      '<label class="f" for="acct">계좌번호</label><input id="acct" value="' + esc(S.claimDraft.account_number) + '" inputmode="numeric" placeholder="숫자만 입력해도 됩니다" maxlength="25" autocomplete="off">' +
+      '<button class="btn" type="submit" style="margin-top:14px">계좌 정보 제출</button>' +
+      (S.claimError ? '<div class="err">' + esc(S.claimError) + '</div>' : "") +
+      '</form>' +
+      '<p class="note" style="margin-top:10px">입력한 정보는 관리자만 볼 수 있고, 상금 지급 목적으로만 사용됩니다.</p></section>';
+  }
+
+  /* 결과 화면 조각들: 내 탈락 / 내 우승 / 최종 우승자 요약 / 게임 기록 */
+  function prizePill(g, prefix) {
+    var p = prefix || "";
+    return g.prize_paid
+      ? '<span class="pill alive">' + p + '지급 완료</span>'
+      : '<span class="pill wait">' + p + '지급 대기</span>';
+  }
+
+  // 내 탈락 카드 — 종료 화면 맨 위, 가장 크고 선명하게
+  function myOutCard(me) {
+    return '<section class="result-hero out" id="myResultCard">' +
+      '<div class="flag">🔴 내 결과</div>' +
+      '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
+      '<div class="state">탈락했습니다</div>' +
+      '<p class="msg">아쉽게도 이번 게임에서 탈락했습니다.<br>끝까지 살아남지 못해 상금은 우승자에게 돌아갑니다.</p>' +
+      '<div class="stamp"><div class="k">탈락 시각</div><div class="v">' + esc(kst(me.eliminated_at)) + '</div></div>' +
+      '</section>';
+  }
+
+  // 내 우승 카드 — 종료 화면 맨 위 + 바로 아래 상금 계좌 입력 폼
+  function myWinCard(st) {
+    var me = st.me;
+    var split = !!(st.game && st.game.prize_mode === "split");
+    var note = (st.game && st.game.prize_split_note) || "1등 70% · 2등 30%";
+    return '<section class="result-hero win" id="myResultCard">' +
+      '<div class="flag">🏆 내 결과</div>' +
+      '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
+      '<div class="state">최종 우승</div>' +
+      '<p class="msg">축하합니다! 끝까지 살아남아 마지막 한 명이 되었습니다.<br>' +
+      (split
+        ? '상금 ' + esc(prizeTextOf(st)) + ' 중 1등 몫을 받습니다 (' + esc(note) + ').'
+        : '상금 ' + esc(prizeTextOf(st)) + '의 주인공입니다.') + '</p>' +
+      '<div style="margin-top:12px">' + (me.claim_paid ? '<span class="pill alive">상금 지급 완료</span>' : '<span class="pill wait">상금 지급 대기</span>') + '</div>' +
+      '</section>';
+  }
+
+  // 내 2등 카드 — split 모드에서 마지막에 탈락한 참가자
+  function mySecondCard(st) {
+    var me = st.me;
+    var note = (st.game && st.game.prize_split_note) || "1등 70% · 2등 30%";
+    return '<section class="result-hero second" id="myResultCard">' +
+      '<div class="flag">🥈 내 결과</div>' +
+      '<div class="handle"><span class="at">@</span>' + esc(me.username) + '</div>' +
+      '<div class="state">2등</div>' +
+      '<p class="msg">마지막 두 명까지 살아남아 <b style="color:var(--strong)">2등</b>이 되었습니다.<br>상금 ' + esc(prizeTextOf(st)) + '을 ' + esc(note) + '로 나누어 2등 몫을 받습니다.</p>' +
+      '<div class="stamp"><div class="k">마지막 탈락 시각</div><div class="v">' + esc(kst(me.eliminated_at)) + '</div></div>' +
+      '</section>';
+  }
+
+  // 최종 우승자 요약 — 컴팩트 한 줄 카드 (탈락자·미참가 화면에서 내 우승으로 오해하지 않도록 작게)
+  function winnerSummary(g) {
+    var split = !!(g && g.prize_mode === "split");
+    var note = (g && g.prize_split_note) || "1등 70% · 2등 30%";
+    return '<section class="winner-box" id="winnerSummary">' +
+      '<div class="ico" aria-hidden="true">🏆</div>' +
+      '<div style="min-width:0">' +
+      '<div class="k">최종 우승자</div>' +
+      '<div class="n"><span class="at">@</span>' + esc(g.winner_username || "-") + '</div>' +
+      '</div>' +
+      '<div class="r"><div class="pr">상금 ' + esc(g.prize_text || "5,000원") + '</div><div class="st">' + prizePill(g) + '</div>' +
+      (split ? '<div class="st" style="font-size:10px;color:var(--muted2);white-space:nowrap">1·2등 나누기 · ' + esc(note) + '</div>' : '') +
+      '</div>' +
+      '</section>';
+  }
+
+  function finishedStatsCard(st) {
+    var g = st.game;
+    return '<section class="card"><div class="kicker">게임 기록</div><div class="stats">' +
+      '<div class="stat"><div class="k">최종 참가자</div><div class="v">' + st.stats.total + '<small>명</small></div></div>' +
+      '<div class="stat"><div class="k">총 탈락자</div><div class="v">' + st.stats.eliminated + '<small>명</small></div></div>' +
+      '</div>' +
+      '<div class="meta" style="margin-top:12px"><div class="k">게임 시작</div><div class="v">' + esc(kst(g.started_at)) + '</div></div>' +
+      '<div class="meta"><div class="k">게임 종료</div><div class="v">' + esc(kst(g.ended_at)) + '</div></div>' +
+      '</section>';
+  }
+
+  function viewFinished(st) {
+    var g = st.game;
+    var me = st.me;
+    var amWinner = !!(me && (me.is_winner || me.status === "winner"));
+    var amSecond = !!(me && !amWinner && Number(me.final_rank) === 2);
+    var amOut = !!(me && me.status === "eliminated");
+
+    var head = (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
+      (S.echoCode ? recoveryCard() : "");
+
+    var top = "";
+    if (amWinner) {
+      top = myWinCard(st) + claimCard(st);
+    } else if (amSecond) {
+      top = mySecondCard(st) + claimCard(st) + winnerSummary(g);
+    } else if (amOut) {
+      top = myOutCard(me) + winnerSummary(g);
+    } else {
+      var pendMe = !!(me && me.payment_status === "pending");
+      top = '<section class="card" style="padding:15px 16px">' +
+        '<div class="kicker" style="margin:0">LAST ONE 게임 종료</div>' +
+        '<p class="note" style="margin:5px 0 0">' + (pendMe
+          ? '이번 판에는 입금 확인이 되지 않아 참가자로 집계되지 않았습니다. 아래 내 참가 정보에서 상태를 확인해 주세요.'
+          : '이번 게임이 끝났습니다. ' + (me ? '참가 상태를 확인해 주세요.' : '참가하지 않은 상태로 결과만 보고 있습니다.')) + '</p>' +
+        '</section>' + winnerSummary(g);
+    }
+
+    return head + top +
+      duelResultCard(st) +
+      finishedStatsCard(st) +
+      (me ? meInfoCard(me) : "") +
+      eventsCard(st) +
+      '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
+  }
+
+  /* 💸 직전 판 1등 상금 지급 완료 — 새 판(모집·진행) 화면 맨 위 아주 작은 한 줄.
+     서버(game-api)가 game_history 최신 한 판만 내려 준다. 아이디와 지급 여부만 쓰고
+     계좌·실명·전화번호는 서버가 아예 보내지 않는다. 이번 판이 끝났을 때(finished)는
+     이미 위쪽 우승자 카드에 지급 상태가 있으므로 이 줄은 그리지 않는다. */
+  function lastRoundLine(st) {
+    var lr = st && st.last_round;
+    if (!lr || !lr.winner_username) return "";
+    if (st.game && st.game.status === "finished") return "";
+    var paid = !!lr.winner_paid;
+    return '<div class="lastpaid' + (paid ? "" : " pending") + '" id="lastRoundLine" role="note">' +
+      '<span class="ico" aria-hidden="true">💸</span>' +
+      '<span>직전 판 1등 <b class="id">@' + esc(lr.winner_username) + '</b> 상금 ' +
+      '<b class="done">' + (paid ? '지급 완료' : '지급 준비 중') + '</b></span>' +
+      '</div>';
+  }
+
+  function render() {
+    var app = document.getElementById("app");
+    var st = S.state;
+    if (!st) {
+      app.innerHTML = S.loadError
+        ? '<section class="card"><div class="h">연결하지 못했습니다</div><p class="note" style="margin:6px 0 12px">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p><button class="btn ghost" id="retryBtn">다시 시도</button></section>'
+        : '<section class="card"><p class="note" style="margin:0">불러오는 중…</p></section>';
+      var rb = document.getElementById("retryBtn");
+      if (rb) rb.addEventListener("click", function () { S.loadError = false; render(); refresh(); });
+      return;
+    }
+    var html;
+    if (st.game.status === "recruiting") {
+      html = st.me ? viewWaiting(st) : viewJoin(st);
+    } else if (st.game.status === "running") {
+      html = viewRunning(st);
+    } else {
+      html = viewFinished(st);
+    }
+    app.innerHTML = lastRoundLine(st) + html;
+    bind();
+    startTick();
+  }
+
+  function copyText(code, msgId, okMsg) {
+    if (!code) return;
+    var done = function () { var m = document.getElementById(msgId); if (m) m.textContent = okMsg; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = code; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------- 친구 초대 · 게임 링크 공유 ---------- */
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.className = "toast show";
+    if (showToast._t) clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { t.className = "toast"; }, 2200);
+  }
+
+  function copyShareLink() {
+    var link = myLink();
+    var mine = link !== SHARE_URL;
+    var done = function () {
+      showToast(mine ? "복사 완료! 내 초대 링크를 친구에게 보내세요." : "복사 완료! 친구에게 붙여넣기 하세요.");
+      var m = document.getElementById("shareMsg");
+      if (m) m.textContent = "복사 완료! " + link;
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = link;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, fallback);
+    } else fallback();
+  }
+
+  function shareGame() {
+    // 시스템 공유 시트를 못 쓰는 브라우저에서는 링크 복사로 대신한다.
+    var link = myLink();
+    if (!navigator.share) { copyShareLink(); return; }
+    try {
+      navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: link }).catch(function (err) {
+        if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+        copyShareLink();
+      });
+    } catch (e) { copyShareLink(); }
+  }
+
+  function shareButtons() {
+    return '<div class="sharebtns">' +
+      '<button class="btn ghost" id="copyLink" type="button">🔗 게임 링크 복사하기</button>' +
+      '<button class="btn" id="shareLink" type="button">공유하기</button>' +
+      '</div>' +
+      '<div class="ok" id="shareMsg" role="status"></div>';
+  }
+
+  function shareCard() {
+    var link = myLink();
+    var mine = link !== SHARE_URL;
+    return '<section class="card sharecard"><div class="kicker">친구 초대</div>' +
+      '<div class="h">' + (mine ? '내 초대 링크로 친구 부르기' : '친구에게 게임 링크 보내기') + '</div>' +
+      '<p class="sub" style="margin-top:6px">' + (mine
+        ? '이 링크로 참가한 친구가 내 초대 카운트에 쌓입니다. 2명을 채우면 생존 방패를 자동으로 받습니다.'
+        : '친구가 많을수록 게임이 더 재밌어요. 링크를 받은 친구는 바로 참가할 수 있습니다.') + '</p>' +
+      '<div class="sharelink" id="myShareLink">' + esc(link) + '</div>' +
+      shareButtons() + '</section>';
+  }
+
+  // 체크·입력 상태를 화면 전체 다시 그리지 않고 즉시 반영 (15초 폴링에도 체크·입력값 유지)
+  function applyAgree() {
+    var btn = document.getElementById("joinBtn");
+    var lab = document.getElementById("agreeLabel");
+    var hint = document.getElementById("agreeHint");
+    var open = canJoin();
+    if (lab) lab.className = "agree" + (S.agree ? " on" : "");
+    if (btn) btn.disabled = !open;
+    if (hint) hint.style.display = open ? "none" : "";
+  }
+
+  // 입력을 고치기 시작하면 지난 오류 문구를 지운다(포커스는 그대로)
+  function clearJoinError() {
+    if (!S.joinError) return;
+    S.joinError = "";
+    var e = document.querySelector(".err");
+    if (e && e.parentNode) e.parentNode.removeChild(e);
+  }
+
+  function bind() {
+    var joinForm = document.getElementById("joinForm");
+    if (joinForm) joinForm.addEventListener("submit", function (e) { e.preventDefault(); doJoin(); });
+    var agree = document.getElementById("agreeCheck");
+    if (agree) agree.addEventListener("change", function () { S.agree = !!agree.checked; applyAgree(); });
+    var joinInput = document.getElementById("joinInput");
+    if (joinInput) joinInput.addEventListener("input", function () { S.joinValue = joinInput.value; clearJoinError(); applyAgree(); });
+    var phoneInput = document.getElementById("phoneInput");
+    if (phoneInput) phoneInput.addEventListener("input", function () { S.phoneValue = phoneInput.value; clearJoinError(); applyAgree(); });
+    var copy = document.getElementById("copyCode");
+    if (copy) copy.addEventListener("click", function () {
+      copyText(S.echoCode || "", "copyMsg", "복사했습니다. 안전한 곳에 저장해 두세요.");
+    });
+    // 💰 입금 계좌번호 복사 (친구들이 토스·뱅킹에 붙여넣기 쉽게)
+    var copyAcc = document.getElementById("copyAccount");
+    if (copyAcc) copyAcc.addEventListener("click", function () {
+      var info = payInfoOf(S.state);
+      copyText(info.account || "", "copyAccountMsg", "계좌번호 " + (info.account || "") + " 를 복사했습니다.");
+    });
+    var myBox = document.getElementById("myCodeBox");
+    if (myBox) myBox.addEventListener("toggle", function () { S.myCodeOpen = myBox.open; });
+    var myCopy = document.getElementById("copyMyCode");
+    if (myCopy) myCopy.addEventListener("click", function () {
+      var code = (S.state && S.state.me && S.state.me.recovery_code) || "";
+      copyText(code, "myCodeMsg", "복사했습니다.");
+    });
+    var hide = document.getElementById("hideCode");
+    if (hide) hide.addEventListener("click", function () { S.echoCode = ""; render(); });
+    var copyLink = document.getElementById("copyLink");
+    if (copyLink) copyLink.addEventListener("click", copyShareLink);
+    var shareLink = document.getElementById("shareLink");
+    if (shareLink) shareLink.addEventListener("click", shareGame);
+    var recBox = document.getElementById("recBox");
+    if (recBox) recBox.addEventListener("toggle", function () { S.recoveryOpen = recBox.open; });
+    var recBtn = document.getElementById("recBtn");
+    if (recBtn) recBtn.addEventListener("click", doRecover);
+    var recCancel = document.getElementById("recCancel");
+    if (recCancel) recCancel.addEventListener("click", function () {
+      var d = document.getElementById("recBox"); if (d) d.open = false;
+      S.recoveryOpen = false; S.recoveryMsg = { type: "", text: "" }; S.recoveryValue = "";
+    });
+    var recInput = document.getElementById("recInput");
+    if (recInput) {
+      recInput.addEventListener("input", function () { S.recoveryValue = recInput.value; });
+      recInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doRecover(); } });
+    }
+    var claimForm = document.getElementById("claimForm");
+    if (claimForm) claimForm.addEventListener("submit", function (e) { e.preventDefault(); doClaim(); });
+    // 🏳️ 게임 포기하기: 버튼 → 확인 박스 → 포기 처리(2단계)
+    var giveUpBtn = document.getElementById("giveUpBtn");
+    if (giveUpBtn) giveUpBtn.addEventListener("click", function () {
+      S.giveUpStep = 1; S.giveUpErr = ""; render();
+    });
+    var giveUpYes = document.getElementById("giveUpYes");
+    if (giveUpYes) giveUpYes.addEventListener("click", doGiveUp);
+    var giveUpNo = document.getElementById("giveUpNo");
+    if (giveUpNo) giveUpNo.addEventListener("click", function () {
+      S.giveUpStep = 0; S.giveUpErr = ""; render();
+    });
+    // ✊✌️🖐️ 결승 가위바위보: 가위 / 바위 / 보
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rps]"), function (b) {
+      b.addEventListener("click", function () { doRpsPick(b.getAttribute("data-rps")); });
+    });
+    ["rname:real_name", "bank:bank_name", "acct:account_number"].forEach(function (pair) {
+      var parts = pair.split(":");
+      var el = document.getElementById(parts[0]);
+      if (el) el.addEventListener("input", function () { S.claimDraft[parts[1]] = el.value; });
+    });
+  }
+
+  function startTick() {
+    if (S.tick) clearInterval(S.tick);
+    var st = S.state;
+    if (!st || st.game.status !== "running") return;
+    // ✊✌️🖐️ 결승: 둘 다 냈으면 결과 발표까지(mm:ss), 아니면 다음 탈락 카운트다운
+    var rpsTarget = (st.rps && st.rps.active && st.rps.reveal_at) ? new Date(st.rps.reveal_at).getTime() : 0;
+    var elTarget = st.game.next_elimination_at ? new Date(st.game.next_elimination_at).getTime() : 0;
+    if (!rpsTarget && !elTarget) return;
+    var target = elTarget || rpsTarget;
+    S.tick = setInterval(function () {
+      // 결승 가위바위보 발표까지 00분:00초
+      if (document.getElementById("rpsM")) {
+        var leftR = Math.max(0, rpsTarget - nowServer());
+        var mR = Math.floor(leftR / 60000), sR = Math.floor((leftR % 60000) / 1000);
+        var em = document.getElementById("rpsM"); if (em) em.textContent = pad(mR);
+        var es = document.getElementById("rpsS"); if (es) es.textContent = pad(sR);
+        if (leftR <= 0) {
+          // 발표 시각이 지났으면 00:00 으로 두고, 서버가 결과를 확정할 때까지 8초에 한 번만 다시 불러온다.
+          if (!S.rpsZeroAt) S.rpsZeroAt = Date.now();
+          if (Date.now() - S.rpsZeroAt > 8000) {
+            S.rpsZeroAt = 0; clearInterval(S.tick); S.tick = null; refresh(); return;
+          }
+        } else {
+          S.rpsZeroAt = 0;
+        }
+      }
+      if (!document.getElementById("cdS")) return;
+      var left = Math.max(0, target - nowServer());
+      if (left <= 0) { clearInterval(S.tick); S.tick = null; refresh(); return; }
+      var h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000), s = Math.floor((left % 60000) / 1000);
+      var el;
+      el = document.getElementById("cdH"); if (el) el.textContent = pad(h);
+      el = document.getElementById("cdM"); if (el) el.textContent = pad(m);
+      el = document.getElementById("cdS"); if (el) el.textContent = pad(s);
+      var grp = document.getElementById("cdHGrp"); if (grp) grp.style.display = h ? "" : "none";
+      // 1분 이내이면 타이머를 빨간색으로 강조
+      var urgent = left <= 60000;
+      var card = document.getElementById("cdCard");
+      if (card) card.className = "card cd" + (urgent ? " urgent" : "");
+      var flag = document.getElementById("cdFlag");
+      if (flag) { flag.className = "cd-flag" + (urgent ? " hot" : ""); flag.textContent = urgent ? "곧 발표!" : "LIVE"; }
+    }, 1000);
+  }
+
+  /* ---------- actions ---------- */
+  function refresh() {
+    return fetchState().then(function () { S.loadError = false; render(); })
+      .catch(function () { S.loadError = true; render(); });
+  }
+
+  function doJoin() {
+    if (S.pending) return;
+    var input = document.getElementById("joinInput");
+    var phoneEl = document.getElementById("phoneInput");
+    var btn = document.getElementById("joinBtn");
+    var v = input ? input.value : S.joinValue;
+    var p = phoneEl ? phoneEl.value : S.phoneValue;
+    S.joinError = "";
+    S.joinValue = v;
+    S.phoneValue = p;
+    if (!S.agree) { S.joinError = "게임 진행 방식 확인에 체크해 주세요."; render(); return; }
+    if (!v.trim()) { S.joinError = "인스타그램 아이디를 입력해 주세요."; render(); return; }
+    if (!p.trim()) { S.joinError = "전화번호를 입력해 주세요."; render(); return; }
+    if (!/^01[0-9]{8,9}$/.test(p.replace(/[^0-9]/g, ""))) {
+      S.joinError = "전화번호 형식을 확인해 주세요 (예: 010-1234-5678).";
+      render(); return;
+    }
+    S.pending = true;
+    if (btn) { btn.disabled = true; btn.textContent = "참가 처리 중…"; }
+    api("join", { username: v, phone: p, ref: S.ref || "" }).then(function (j) {
+      S.pending = false;
+      if (j && j.ok) {
+        saveToken(j.participant_token);
+        S.token = j.participant_token;
+        S.echoCode = j.recovery_code;
+        S.joinValue = "";
+        S.phoneValue = "";
+        S.agree = false;
+        S.notice = "";
+        // game_join 이 새 참가자를 visit_count=1 로 시작하므로 이번 로드의 방문은 이미 기록됐다.
+        S.ownVisitDone = true;
+        return refresh();
+      }
+      S.joinError = (j && j.message) || "참가에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      refresh();
+    }).catch(function () {
+      S.pending = false;
+      S.joinError = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
+  function doRecover() {
+    var input = document.getElementById("recInput");
+    var code = (input && input.value) || S.recoveryValue || "";
+    S.recoveryValue = code;
+    S.recoveryMsg = { type: "", text: "" };
+    if (!code.trim()) { S.recoveryMsg = { type: "err", text: "복구 코드를 입력해 주세요." }; S.recoveryOpen = true; render(); return; }
+    api("recover", { recovery_code: code }).then(function (j) {
+      if (j && j.ok) {
+        saveToken(j.participant_token);
+        S.token = j.participant_token;
+        S.recoveryOpen = false;
+        S.recoveryValue = "";
+        S.recoveryMsg = { type: "", text: "" };
+        S.notice = "";
+        // 방금 페이지를 열 때는 토큰이 없어 '전체 방문'만 올라갔다.
+        // 복구로 본인을 찾았으니 이번 로드를 내 방문으로만 기록한다(전체 방문 중복 없음).
+        S.bootHadToken = false;
+        S.ownVisitDone = false;
+        return refresh();
+      }
+      S.recoveryOpen = true;
+      S.recoveryMsg = { type: "err", text: (j && j.message) || "복구 코드를 찾을 수 없습니다." };
+      render();
+    }).catch(function () {
+      S.recoveryOpen = true;
+      S.recoveryMsg = { type: "err", text: "네트워크 오류가 발생했습니다." };
+      render();
+    });
+  }
+
+  function doGiveUp() {
+    if (S.giveUpPending) return;
+    S.giveUpPending = true;
+    S.giveUpErr = "";
+    var btn = document.getElementById("giveUpYes");
+    if (btn) { btn.disabled = true; btn.textContent = "포기 처리 중…"; }
+    api("give-up").then(function (j) {
+      S.giveUpPending = false;
+      if (j && j.ok) {
+        S.giveUpStep = 0;
+        S.giveUpErr = "";
+        S.notice = j.result === "finished"
+          ? "🏳️ 게임을 포기했습니다. 포기로 게임이 종료되었습니다."
+          : "🏳️ 게임을 포기했습니다. 즉시 탈락 처리되었습니다.";
+        return refresh();
+      }
+      S.giveUpStep = 1;
+      S.giveUpErr = (j && j.message) || "포기 처리에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    }).catch(function () {
+      S.giveUpPending = false;
+      S.giveUpStep = 1;
+      S.giveUpErr = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
+  function doRpsPick(choice) {
+    if (S.rpsPending) return;
+    if (["rock", "scissors", "paper"].indexOf(choice) < 0) return;
+    S.rpsPending = true;
+    S.rpsErr = "";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rps]"), function (b) { b.disabled = true; });
+    api("rps-pick", { choice: choice }).then(function (j) {
+      S.rpsPending = false;
+      if (j && j.ok) {
+        S.notice = "";
+        S.rpsErr = "";
+        return refresh();
+      }
+      S.rpsErr = (j && j.message) || "선택을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    }).catch(function () {
+      S.rpsPending = false;
+      S.rpsErr = "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      render();
+    });
+  }
+
+  function doClaim() {
+    var rn = document.getElementById("rname"), bk = document.getElementById("bank"), ac = document.getElementById("acct");
+    if (rn) S.claimDraft.real_name = rn.value;
+    if (bk) S.claimDraft.bank_name = bk.value;
+    if (ac) S.claimDraft.account_number = ac.value;
+    var body = { real_name: S.claimDraft.real_name.trim(), bank_name: S.claimDraft.bank_name.trim(), account_number: S.claimDraft.account_number.trim() };
+    S.claimError = "";
+    if (!body.real_name) { S.claimError = "실명을 입력해 주세요."; render(); return; }
+    if (!body.bank_name) { S.claimError = "은행명을 입력해 주세요."; render(); return; }
+    if (!/^[0-9\-]{6,25}$/.test(body.account_number.replace(/\s+/g, ""))) { S.claimError = "계좌번호는 숫자와 - 만으로 6자 이상 입력해 주세요."; render(); return; }
+    api("claim-prize", body).then(function (j) {
+      if (j && j.ok) { S.claimDone = true; S.claimDraft = { real_name: "", bank_name: "", account_number: "" }; return refresh(); }
+      S.claimError = (j && j.message) || "제출에 실패했습니다.";
+      render();
+    }).catch(function () { S.claimError = "네트워크 오류가 발생했습니다."; render(); });
+  }
+
+  /* ---------- boot ---------- */
+  // 👀 방문(접속) 기록 — 이 페이지를 연 '최초 1회'만 보낸다.
+  // 15초 자동 새로고침(poll)·화면 복귀(visibilitychange)에서는 절대 보내지 않는다.
+  function sendVisit() {
+    if (S.visitSent) return;
+    S.visitSent = true;
+    var headers = {};
+    if (S.token) headers["x-participant-token"] = S.token;
+    fetch(API + "?action=visit&_=" + Date.now(), { headers: headers, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        if (typeof j.total_visits === "number") S.visits.total = j.total_visits;
+        if (typeof j.my_visit_count === "number") S.visits.mine = j.my_visit_count;
+        if (j.counted_for_me) S.ownVisitDone = true;
+        if (S.state) render();
+      })
+      .catch(function () {});
+  }
+
+  // 페이지를 열 때 토큰이 없었거나(다른 기기·인앱 브라우저) 무효였는데 복구로 본인을 찾은 경우,
+  // 이번 로드의 방문을 내 계정으로 기록한다. 전체 방문은 이미 셌으므로 total=0 으로 보낸다.
+  function maybeAttributeVisit(st) {
+    if (!st || !st.me || !S.token) return;
+    if (S.bootHadToken || S.ownVisitDone) return;
+    S.ownVisitDone = true;
+    fetch(API + "?action=visit&total=0&_=" + Date.now(), {
+      headers: { "x-participant-token": S.token }, cache: "no-store"
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        if (typeof j.total_visits === "number") S.visits.total = j.total_visits;
+        if (typeof j.my_visit_count === "number") S.visits.mine = j.my_visit_count;
+        // 서버가 올린 내 방문 수를 S.visits 에만 반영한다(참가자 화면에는 표시하지 않음).
+        refresh();
+      })
+      .catch(function () {});
+  }
+
+  /* ---------- 🔄 새 빌드 안내(캐시로 예전 화면이 남아 있을 때) ---------- */
+  function showNewVersion(build) {
+    if (document.getElementById("verBar")) return;
+    var d = document.createElement("div");
+    d.id = "verBar";
+    d.className = "verbar";
+    d.innerHTML = '<span>🔄 새 버전이 나왔어요</span><button type="button" id="verReload">새로고침</button>';
+    document.body.appendChild(d);
+    var btn = document.getElementById("verReload");
+    if (btn) btn.addEventListener("click", function () {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("v", build);
+        location.replace(u.toString());
+      } catch (e) { location.reload(); }
+    });
+  }
+  function checkBuild() {
+    fetch("version.json?_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.build && j.build !== BUILD) showNewVersion(j.build); })
+      .catch(function () {});
+  }
+
+  function boot() {
+    S.token = getToken();
+    S.bootHadToken = !!S.token;
+    S.echoCode = "";
+    S.ref = readRef();
+    var tag = document.getElementById("buildTag");
+    if (tag) tag.textContent = BUILD;
+    var topShare = document.getElementById("shareTop");
+    if (topShare) topShare.addEventListener("click", shareGame);
+    sendVisit();
+    checkBuild();
+    refresh();
+    S.poll = setInterval(function () {
+      if (document.hidden || typingInApp()) return;
+      fetchState().then(function () { render(); }).catch(function () {});
+    }, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
+  }
+
+
+  /* ---------- PREVIEW HARNESS (temporary, not shipped in index.html) ---------- */
+  var q = {};
+  (location.search || "").replace(/^\?/, "").split("&").forEach(function (kv) {
+    var p = kv.split("=");
+    if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || "");
+  });
+  var variant = q.v || "pending";
+  var theme = q.t || "default";
+  var gStatus = q.g || "recruiting";
+  var me = {
+    username: "preview_test",
+    status: variant === "alive" ? "alive" : (variant === "eliminated" ? "eliminated" : "waiting"),
+    payment_status: (variant === "approved" || variant === "alive" || variant === "eliminated") ? "approved" : "pending",
+    shield_count: 0, final_rank: null,
+    eliminated_at: variant === "eliminated" ? new Date().toISOString() : null,
+    is_winner: false, claim_submitted: false, claim_paid: false,
+    recovery_code: "LAST-AB12-CD34",
+    fortune_text: "오늘은 작은 행운이 따라요. 무리하지 않으면 끝까지 살아남습니다.",
+    invite_code: "AB12CD34", invited_count: 1, invite_shield_granted: false,
+    visit_count: 3, last_visited_at: new Date().toISOString(), joined_at: new Date().toISOString()
+  };
+  S.state = {
+    ok: true, build: "preview", server_now: new Date().toISOString(),
+    game: {
+      status: gStatus, started_at: gStatus === "recruiting" ? null : new Date().toISOString(), ended_at: null,
+      next_elimination_at: gStatus === "running" ? new Date(Date.now() + 135000).toISOString() : null,
+      last_interval_minutes: 5, prize_paid: false, prize_paid_at: null, winner_username: null,
+      prize_text: "5,000원", prize_mode: "single", prize_split_note: "1등 70% · 2등 30%",
+      entry_fee_text: "500원", payment_bank: "농협", payment_account: "3522152751023",
+      payment_holder: "박강석", payment_note: "아래 계좌로 참가비를 입금한 뒤 관리자 확인을 기다려 주세요.",
+      max_participants: 30, notice_text: null, theme: theme, scheduled_start_at: null
+    },
+    last_round: null,
+    stats: {
+      total: variant === "pending" ? 7 : 8, alive: gStatus === "running" ? 5 : 0, eliminated: 0,
+      pending: variant === "pending" ? 2 : 1, joined_total: 9,
+      survival_rate: gStatus === "running" ? 62.5 : 0
+    },
+    survivors: gStatus === "running" ? ["preview_test", "friend_one", "friend_two", "friend_three", "friend_four"] : [],
+    rps: null, visits: { total: 15 }, events: [], me: me
+  };
+  applyTheme(theme);
+  render();
+})();
+</script>
+</body>
+</html>

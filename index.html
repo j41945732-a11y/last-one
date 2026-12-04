@@ -16,6 +16,8 @@
     --fg:#f4f4f6; --muted:#9a9aa4; --muted2:#6f6f79;
     --red:#ff2d3f; --red-dark:#c9101f; --green:#2fbf71; --amber:#e0a526;
     --radius:16px; --strong:#fff; --danger-text:#ff8b96; --ok-text:#7ee2a6; --gold-text:#ffd479;
+    /* ⏳ 입금 확인 대기 강조(2026-12-04b) — 테마마다 아래에서 색만 바꾼다 */
+    --pend:#f6a821; --pend-fg:#ffcf6b; --pend-line:rgba(246,168,33,.62); --pend-soft:rgba(246,168,33,.15); --pend-tag-fg:#241703;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -84,6 +86,10 @@
   .pill.out{color:#ff8b96; border-color:rgba(255,45,63,.35); background:rgba(255,45,63,.07)}
   .pill.win{color:#ffd479; border-color:rgba(224,165,38,.4); background:rgba(224,165,38,.08)}
   .pill.wait{color:#c9c9d2; border-color:var(--line2)}
+  /* ⏳ 입금 확인 대기 — 흐린 회색(.wait) 대신 또렷한 호박색으로 */
+  .pill.pending{color:var(--pend-fg); border-color:var(--pend-line); background:var(--pend-soft); font-weight:900}
+  /* ✅ 입금 확인까지 끝난 참가 확정 — 초록으로 분명하게 */
+  .pill.approved{color:#7ee2a6; border-color:rgba(47,191,113,.48); background:rgba(47,191,113,.13); font-weight:900}
   .count{
     font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
     font-size:clamp(34px,11vw,46px); font-weight:800; letter-spacing:.01em; line-height:1.05;
@@ -241,6 +247,27 @@
   .capbox .capbar{margin-top:8px; height:8px; border-radius:99px; background:#0c0c0f; border:1px solid var(--line2); overflow:hidden}
   .capbox .capbar i{display:block; height:100%; background:linear-gradient(90deg,#ff2d3f,#ff7b88)}
   .capbox .capline{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:800}
+  /* ⏳ 입금 확인 대기 안내 — 카드 맨 위에서 바로 눈에 들어오게 (2026-12-04b) */
+  .pendinghero{
+    margin-top:14px; padding:14px 15px 15px; border-radius:14px;
+    border:1.5px solid var(--pend-line);
+    background:linear-gradient(135deg,var(--pend-soft),rgba(255,255,255,.015) 72%);
+    box-shadow:0 0 0 3px rgba(246,168,33,.08), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .pendinghero .phtag{display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px;
+    background:var(--pend); color:var(--pend-tag-fg); font-size:10.5px; font-weight:900; letter-spacing:.1em}
+  .pendinghero .phtitle{margin:10px 0 0; font-size:17px; font-weight:900; letter-spacing:-.02em; line-height:1.4; color:var(--pend-fg); word-break:keep-all}
+  .pendinghero .phdesc{margin:6px 0 0; font-size:12.5px; line-height:1.7; color:var(--fg); word-break:keep-all}
+  .pendinghero .phdesc b{color:var(--pend-fg); font-weight:900}
+  .pendinghero .phnote{margin:9px 0 0; font-size:11.5px; line-height:1.6; color:var(--muted); word-break:keep-all}
+  .pendinghero .phacct{margin-top:11px; padding:11px 12px; border-radius:12px; background:rgba(0,0,0,.24); border:1px solid var(--line2)}
+  .pendinghero .phacct .k{font-size:11px; color:var(--muted); font-weight:700}
+  .pendinghero .phacct .v{margin-top:2px; font-size:16px; font-weight:900; letter-spacing:.01em; word-break:break-all; color:var(--strong)}
+  .pendinghero .phacct .v .bank{font-size:12px; font-weight:800; color:var(--muted); margin-right:5px}
+  /* ✅ 참가 확정(입금 확인 완료) 안내 */
+  .confirmedbox{margin-top:14px; padding:13px 15px; border-radius:14px; border:1px solid rgba(47,191,113,.45); background:rgba(47,191,113,.09)}
+  .confirmedbox .ctitle{margin:0; font-size:14.5px; font-weight:900; letter-spacing:-.01em; color:var(--ok-text)}
+  .confirmedbox .cdesc{margin:5px 0 0; font-size:12px; line-height:1.7; color:var(--muted); word-break:keep-all}
   /* ---- 탈락 · 부활 기록: 부활 줄은 눈에 띄게 ---- */
   .list li.revived{background:rgba(47,191,113,.08); border:1px solid rgba(47,191,113,.35); border-radius:12px; margin:8px 0; padding:11px 12px}
   .list li.revived + li{border-top:0}
@@ -467,6 +494,7 @@
     --fg:#15171c; --muted:#5c6270; --muted2:#646b78;
     --red:#2563eb; --red-dark:#1d4ed8; --green:#15803d; --amber:#b45309; --blue:#2563eb;
     --accent:#2563eb; --accent2:#1d4ed8; --strong:#15171c; --btn-mid:#2563eb; --btn-fg:#fff;
+    --pend:#b45309; --pend-fg:#8a3f06; --pend-line:rgba(180,83,9,.50); --pend-soft:rgba(245,158,11,.16); --pend-tag-fg:#fff;
     color-scheme:light;
   }
   html[data-theme="white"] body{background:radial-gradient(70% 42% at 50% -8%,rgba(37,99,235,.10),rgba(37,99,235,0) 62%),radial-gradient(52% 30% at 100% 0%,rgba(15,23,42,.06),rgba(15,23,42,0) 62%),var(--bg)}
@@ -564,6 +592,11 @@
   html[data-theme="white"] .pill.out{color:#b91c1c; border-color:rgba(220,38,38,.26); background:rgba(220,38,38,.06)}
   html[data-theme="white"] .pill.win{color:#a16207; border-color:rgba(161,98,7,.28); background:rgba(217,119,6,.08)}
   html[data-theme="white"] .pill.wait{color:#4b5563}
+  html[data-theme="white"] .pill.pending{color:#8a3f06; border-color:rgba(180,83,9,.46); background:rgba(245,158,11,.16)}
+  html[data-theme="white"] .pill.approved{color:#15803d; border-color:rgba(21,128,61,.34); background:rgba(21,128,61,.09)}
+  html[data-theme="white"] .pendinghero{background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(255,255,255,.65) 72%); box-shadow:0 0 0 3px rgba(245,158,11,.10)}
+  html[data-theme="white"] .pendinghero .phacct{background:#fff; border-color:var(--line2)}
+  html[data-theme="white"] .confirmedbox .ctitle{color:#15803d}
   html[data-theme="white"] .pill.run{color:#b91c1c; border-color:rgba(220,38,38,.28); background:rgba(220,38,38,.06)}
   html[data-theme="white"] .pill.shieldp{color:#1d4ed8; border-color:rgba(37,99,235,.28); background:rgba(37,99,235,.08)}
   html[data-theme="white"] .list li.roulette{background:rgba(217,119,6,.07); border-color:rgba(217,119,6,.26)}
@@ -699,7 +732,7 @@
     LAST ONE은 친구들끼리 즐기는 자동 생존 탈락 게임입니다. 인스타그램 아이디와 전화번호(중복 참가 방지용)만 받고, 비밀번호·주소는 받지 않습니다.
     전화번호는 관리자만 확인할 수 있고 다른 참가자에게는 공개되지 않습니다.
     상금 <span id="footPrize">5,000원</span>은 우승자에게만 안내되며, 계좌 정보는 상금 지급 목적으로만 쓰이고 다른 참가자에게는 공개되지 않습니다.
-    <div class="buildtag">빌드 <span id="buildTag">2026-12-04a</span></div>
+    <div class="buildtag">빌드 <span id="buildTag">2026-12-04b</span></div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -712,7 +745,7 @@
   var SHARE_TITLE = "LAST ONE";
   var SHARE_TEXT = "마지막 한 명까지! 친구들끼리 하는 생존 탈락 게임 LAST ONE에 초대합니다.";
   // 배포본 식별 — 화면 아래에 표시하고, version.json 과 다르면 새로고침 안내를 띄운다.
-  var BUILD = "2026-12-04a";
+  var BUILD = "2026-12-04b";
 
   var S = {
     state: null,
@@ -1056,23 +1089,60 @@
     var p = payInfoOf(st);
     var pending = mode === "pending";
     var head = pending ? "⏳ 입금 확인 대기 중" : (mode === "done" ? "✅ 참가 확정 · 참가비" : "💰 참가비");
-    var rows = "";
-    if (p.bank || p.account) {
-      rows += '<div class="row between" style="margin-top:8px;gap:10px"><span class="note">입금 계좌</span>' +
-        '<span style="font-weight:800;text-align:right">' + esc((p.bank ? p.bank + " " : "") + p.account) + '</span></div>';
-      if (p.holder) {
-        rows += '<div class="row between" style="margin-top:4px;gap:10px"><span class="note">예금주</span><span style="font-weight:800">' + esc(p.holder) + '</span></div>';
-      }
-      rows += '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:40px;margin-top:10px">계좌번호 복사</button>' +
-        '<div class="ok" id="copyAccountMsg"></div>';
-    }
     return '<div class="capbox' + (pending ? ' hot' : '') + '">' +
       '<div class="capline"><span>' + esc(head) + '</span><span style="color:var(--strong)">' + esc(p.fee) + '</span></div>' +
       (pending ? '<p class="note" style="margin:8px 0 0">참가비를 아래 계좌로 입금하시면 관리자 확인 후 <strong style="color:var(--strong)">참가가 확정</strong>됩니다. (보통 순서대로 확인합니다)</p>' : '') +
       (mode === "join" ? '<p class="note" style="margin:8px 0 0">참가 신청 후 <strong style="color:var(--strong)">참가비를 입금</strong>하면 관리자 확인 후 참가가 확정됩니다.</p>' : '') +
-      rows +
+      payAccountRows(st) +
       (p.note ? '<p class="note" style="margin:8px 0 0">' + esc(p.note) + '</p>' : '') +
       '</div>';
+  }
+
+  // 입금 계좌 · 예금주 + 계좌번호 복사 버튼 (참가 안내와 입금 대기 안내가 같이 쓴다)
+  function payAccountRows(st) {
+    var p = payInfoOf(st);
+    var rows = "";
+    if (!p.bank && !p.account) return rows;
+    rows += '<div class="row between" style="margin-top:8px;gap:10px"><span class="note">입금 계좌</span>' +
+      '<span style="font-weight:800;text-align:right">' + esc((p.bank ? p.bank + " " : "") + p.account) + '</span></div>';
+    if (p.holder) {
+      rows += '<div class="row between" style="margin-top:4px;gap:10px"><span class="note">예금주</span><span style="font-weight:800">' + esc(p.holder) + '</span></div>';
+    }
+    rows += '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:40px;margin-top:10px">계좌번호 복사</button>' +
+      '<div class="ok" id="copyAccountMsg"></div>';
+    return rows;
+  }
+
+  // ⏳ 입금 확인 대기 — 카드 맨 위에 크게. "참가 확정 전"임을 한눈에 알리고 입금 계좌를 바로 보여 준다.
+  function pendingHero(st) {
+    var p = payInfoOf(st);
+    var hasAcct = !!(p.bank || p.account);
+    var acct = "";
+    if (hasAcct) {
+      acct = '<div class="phacct">' +
+        '<div class="k">입금 계좌</div>' +
+        '<div class="v">' + (p.bank ? '<span class="bank">' + esc(p.bank) + '</span>' : '') + esc(p.account || "") + '</div>' +
+        (p.holder ? '<div class="note" style="margin-top:4px">예금주 <strong style="color:var(--strong)">' + esc(p.holder) + '</strong></div>' : '') +
+        '<button class="btn ghost mini" id="copyAccount" type="button" style="width:100%;min-height:42px;margin-top:9px">계좌번호 복사</button>' +
+        '<div class="ok" id="copyAccountMsg"></div>' +
+        '</div>';
+    }
+    return '<div class="pendinghero" id="pendingHero" role="status">' +
+      '<span class="phtag">입금 확인 대기</span>' +
+      '<div class="phtitle">⏳ 아직 참가 확정 전이에요</div>' +
+      '<p class="phdesc">참가 신청만 접수된 상태입니다. 참가비 <b>' + esc(p.fee) + '</b>' +
+      (hasAcct ? '를 아래 계좌로 입금하면' : '를 입금하면') +
+      ' 관리자가 확인한 뒤 <b>참가가 확정</b>됩니다.</p>' +
+      acct +
+      '<p class="phnote">' + (p.note ? esc(p.note) + ' ' : '') + '입금이 확인되면 이 화면이 자동으로 바뀝니다.</p>' +
+      '</div>';
+  }
+
+  // ✅ 입금 확인까지 끝난 참가 확정 안내
+  function confirmedBox() {
+    return '<div class="confirmedbox" id="confirmedBox">' +
+      '<p class="ctitle">✅ 참가 확정 · 입금 확인 완료</p>' +
+      '<p class="cdesc">참가자 명단에 들어갔습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</p></div>';
   }
 
   /* ---------- rendering ---------- */
@@ -1082,12 +1152,23 @@
     if (status === "winner") return '<span class="pill win">🏆 우승</span>';
     return '<span class="pill wait">⏳ 참가 대기</span>';
   }
+  // 내 상태 배지 — 입금 확인 전(pending)과 참가 확정(approved)을 색부터 다르게 보여 준다.
+  function myStatusPill(me) {
+    if (!me) return "";
+    if (me.status === "waiting") {
+      return me.payment_status === "pending"
+        ? '<span class="pill pending">⏳ 입금 확인 대기</span>'
+        : '<span class="pill approved">✅ 참가 확정</span>';
+    }
+    return statusPill(me.status);
+  }
   function meCard(me, game) {
     if (!me) return "";
     var shields = Number(me.shield_count || 0);
-    var pending = me.payment_status === "pending";
+    var waiting = me.status === "waiting";
+    var pending = waiting && me.payment_status === "pending";
     var right = (shields > 0 ? '<span class="pill shieldp">🛡️ 방패 ' + shields + '개 보유</span>' : '') +
-      (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : (pending ? '<span class="pill wait">⏳ 입금 확인 대기 중</span>' : statusPill(me.status)));
+      (Number(me.final_rank) === 2 && me.status !== "alive" ? '<span class="pill win">🥈 2등</span>' : myStatusPill(me));
     var extra = "";
     if (me.status === "eliminated" && me.eliminated_at) {
       extra = '<div class="divider"></div><div class="note">탈락 시간: <strong style="color:var(--danger-text)">' + esc(kst(me.eliminated_at)) + '</strong></div>';
@@ -1096,21 +1177,24 @@
         (shields > 0 ? ' 방패가 있으면 다음 탈락 1회를 막아 줍니다.' : '') + '</div>';
     } else if (me.status === "winner") {
       extra = '<div class="divider"></div><div class="note">최종 우승자입니다. 아래에서 상금 수령 정보를 확인해 주세요.</div>';
-    } else if (me.status === "waiting") {
-      extra = pending
-        ? '<div class="divider"></div>' + paymentBlock(S.state, "pending")
-        : '<div class="divider"></div><div class="note">참가가 완료되었습니다. 관리자가 게임을 시작하면 자동으로 진행됩니다.</div>';
+    } else if (waiting && !pending) {
+      extra = confirmedBox();
     }
     return '<section class="card"><div class="kicker">내 상태</div>' +
       '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' + right + '</div></div>' +
+      (pending ? pendingHero(S.state) : '') +
       fortuneBlock(me) + inviteBlock(me, game) +
       extra + myCodeDetails(me) + giveUpBlock(me, game) + '</section>';
   }
 
   function meInfoCard(me) {
     if (!me) return "";
+    var pend = me.status === "waiting" && me.payment_status === "pending";
+    var gameOver = !!(S.state && S.state.game && S.state.game.status === "finished");
     return '<section class="card"><div class="kicker">내 참가 정보</div>' +
-      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + statusPill(me.status) + '</div>' +
+      '<div class="me"><div class="id"><span class="at">@</span>' + esc(me.username) + '</div>' + myStatusPill(me) + '</div>' +
+      (pend && !gameOver ? pendingHero(S.state) : '') +
+      (pend && gameOver ? '<p class="note" style="margin:10px 0 0">이번 판에는 입금 확인 전이어서 참가자로 집계되지 않았습니다.</p>' : '') +
       fortuneBlock(me) + myCodeDetails(me) + '</section>';
   }
 
@@ -1254,16 +1338,19 @@
   }
 
   function viewWaiting(st) {
+    var pending = !!(st.me && st.me.payment_status === "pending");
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       (S.echoCode ? recoveryCard() : "") +
       scheduleBlock(st) +
       meCard(st.me, st.game) +
       shareCard() +
-      '<section class="card"><div class="kicker">참가자 모집 중</div>' +
-      '<div class="count" style="font-size:26px;letter-spacing:-.01em">게임 시작 대기 중</div>' +
-      '<p class="sub" style="margin-top:6px">아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:var(--strong)">정해진 간격마다 무작위로</strong> 자동 탈락합니다.</p>' +
+      '<section class="card"><div class="kicker">' + (pending ? '입금 확인 전' : '참가자 모집 중') + '</div>' +
+      '<div class="count" style="font-size:26px;letter-spacing:-.01em">' + (pending ? '아직 참가 확정 전이에요' : '게임 시작 대기 중') + '</div>' +
+      '<p class="sub" style="margin-top:6px">' + (pending
+        ? '입금이 확인되면 자동으로 <strong style="color:var(--strong)">참가 확정</strong>으로 바뀌고, 그때부터 참가자로 집계됩니다. 관리자가 게임을 시작하면 정해진 간격마다 무작위로 자동 탈락합니다.'
+        : '아직 게임이 시작되지 않았습니다. 관리자가 시작하면 <strong style="color:var(--strong)">정해진 간격마다 무작위로</strong> 자동 탈락합니다.') + '</p>' +
       '<div class="divider"></div>' +
-      '<div class="row between"><span class="note">현재 참가자</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명' +
+      '<div class="row between"><span class="note">' + (pending ? '현재 확정 참가자' : '현재 참가자') + '</span><span style="font-weight:800;font-size:18px">' + st.stats.total + '명' +
         (Number(st.stats.pending || 0) > 0 ? ' <span class="note" style="font-weight:600">+ 입금 대기 ' + Number(st.stats.pending) + '명</span>' : '') + '</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">💰 이번 판 참가비</span><span style="font-weight:800">' + esc(feeTextOf(st)) + '</span></div>' +
       '<div class="row between" style="margin-top:10px"><span class="note">🏆 이번 판 상금</span><span style="font-weight:800">' + esc(prizeTextOf(st)) + '</span></div>' +
@@ -1539,11 +1626,14 @@
 
   function viewRunning(st) {
     var duel = duelOf(st);
+    // 입금 확인 전인데 게임이 시작된 경우, 진행 화면보다 내 상태(입금 대기)를 먼저 보여 준다.
+    var pendingMe = !!(st.me && st.me.payment_status === "pending");
     return (S.notice ? '<div class="flash">' + esc(S.notice) + '</div>' : "") +
       (S.echoCode ? recoveryCard() : "") +
+      (pendingMe ? meCard(st.me, st.game) : '') +
       (duel ? duelCard(st) : (oddsCard(st) + countdownCard(st))) +
       survivorsCard(st) +
-      (st.me ? meCard(st.me, st.game) : noticeVisitor(st)) +
+      (st.me && !pendingMe ? meCard(st.me, st.game) : (st.me ? '' : noticeVisitor(st))) +
       statsCard(st) +
       eventsCard(st) +
       '<section class="card flat" style="padding:4px 4px 0">' + recoveryBlock() + '</section>';
@@ -1682,9 +1772,12 @@
     } else if (amOut) {
       top = myOutCard(me) + winnerSummary(g);
     } else {
+      var pendMe = !!(me && me.payment_status === "pending");
       top = '<section class="card" style="padding:15px 16px">' +
         '<div class="kicker" style="margin:0">LAST ONE 게임 종료</div>' +
-        '<p class="note" style="margin:5px 0 0">이번 게임이 끝났습니다. ' + (me ? '참가 상태를 확인해 주세요.' : '참가하지 않은 상태로 결과만 보고 있습니다.') + '</p>' +
+        '<p class="note" style="margin:5px 0 0">' + (pendMe
+          ? '이번 판에는 입금 확인이 되지 않아 참가자로 집계되지 않았습니다. 아래 내 참가 정보에서 상태를 확인해 주세요.'
+          : '이번 게임이 끝났습니다. ' + (me ? '참가 상태를 확인해 주세요.' : '참가하지 않은 상태로 결과만 보고 있습니다.')) + '</p>' +
         '</section>' + winnerSummary(g);
     }
 
